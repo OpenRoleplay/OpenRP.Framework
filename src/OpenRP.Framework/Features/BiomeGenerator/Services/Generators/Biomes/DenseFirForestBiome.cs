@@ -28,9 +28,9 @@ namespace OpenRP.Framework.Features.BiomeGenerator.Services.Generators.Biomes
                 { "Flower", 15 },
                 { "Rubble", 10 },
                 { "DeadTree", 5 },
-                { "Grass", 100 },
+                // { "Grass", 100 }, // Off for now: GTA SA's own grass is used. Its weight moved to "Nothing".
                 { "ConiferousBush", 20 },
-                { "Nothing", 806 }
+                { "Nothing", 906 } // 806 + 100 from Grass
             });
             _biomeOutputColor = GetBiomeOutputColor();
         }

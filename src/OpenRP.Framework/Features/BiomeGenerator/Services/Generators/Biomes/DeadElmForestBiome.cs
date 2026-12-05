@@ -24,14 +24,14 @@ namespace OpenRP.Framework.Features.BiomeGenerator.Services.Generators.Biomes
             _factory = factory;
             _weightedRandom = new WeightedRandom<string>(new Dictionary<string, int>
             {
-                { "Grass", 60 },
+                // { "Grass", 60 }, // Off for now: GTA SA's own grass is used. Its weight moved to "Nothing".
                 { "DesertBush", 20 },
                 { "DesertDryBush", 10 },
                 { "ElmDeadTree", 10 },
                 { "SandJoshPlant", 10 },
                 { "DesertRock", 10 },
                 { "PricklyPlant", 5 },
-                { "Nothing", 870 }
+                { "Nothing", 930 } // 870 + 60 from Grass
             });
             _biomeOutputColor = GetBiomeOutputColor();
         }
