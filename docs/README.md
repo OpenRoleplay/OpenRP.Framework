@@ -43,6 +43,7 @@ OpenRP.Framework is the open-source (LGPL v3) gameplay library behind Open Rolep
 - [FlyMode](features/fly-mode.md): `/fly`, a free-flying camera for admins
 - [Harvestables](features/harvestables.md): harvestable plants
 - [Hotwire](features/hotwire.md): start a vehicle without a key
+- [Hud](features/hud.md): the roleplay HUD, everything but the radar (needs Open Extensions)
 - [Inventories](features/inventories.md): weight-based inventories
 - [Items](features/items.md): item types
 - [Jurisdictions](features/jurisdictions.md): countries and cities with tags, currency, government, tax registrations and settings; `/editjurisdictions` and `/government`
@@ -59,6 +60,7 @@ OpenRP.Framework is the open-source (LGPL v3) gameplay library behind Open Rolep
 - [Vehicles](features/vehicles.md): saved vehicles, keys, parking
 - [VirtualWorlds](features/virtual-worlds.md): hands out virtual worlds
 - [WorldTime](features/world-time.md): the in-game clock
+- [WorldVisuals](features/world-visuals.md): GTA SA's grass for every player (needs Open Extensions)
 - [WorldWeather](features/world-weather.md): weather by climate
 
 ## Shared code

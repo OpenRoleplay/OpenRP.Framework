@@ -7,7 +7,8 @@ To run a server on the Framework, you make a [host](glossary.md#host): a SampSha
 - open.mp **x64**, with these components in `components/`:
   - SampSharp 1.0;
   - the streamer: `streamer` from [KoertLichtendonk/omp-streamer-component](https://github.com/KoertLichtendonk/omp-streamer-component) plus `OpenRP.OpenMp.Streamer.Native` from [OpenRP.OpenMp.Streamer](https://github.com/OpenRoleplay/OpenRP.OpenMp.Streamer);
-  - ColAndreas for open.mp (`colandreas`), with `ColAndreas.cadb`.
+  - ColAndreas for open.mp (`colandreas`), with `ColAndreas.cadb`;
+  - optional: the Open Extensions component (`openext`), which isn't publicly available. Without it, the features that use it (the [roleplay HUD](features/hud.md) and [GTA SA's grass](features/world-visuals.md)) do nothing.
 - MySQL or MariaDB
 - .NET 10
 - the `OpenRP.Framework` package
@@ -19,7 +20,7 @@ To run a server on the Framework, you make a [host](glossary.md#host): a SampSha
 1. **A database context** that inherits `BaseDataContext` and calls `modelBuilder.ApplyOpenRoleplayFrameworkModelConfigurations()` in `OnModelCreating`.
    - Register it as **transient**, plus `BaseDataContext` as an alias for it.
    - **Why transient:** a [singleton](glossary.md#singleton) context would keep one connection and change tracker for the whole run.
-2. **The plugin services:** `AddStreamer()` and `AddColAndreas()`. The Framework uses them, but leaves registering them to the host.
+2. **The plugin services:** `AddStreamer()`, `AddColAndreas()` and `AddOpenExtensions()`. The Framework uses them, but leaves registering them to the host. Register `AddOpenExtensions()` even without the component: the Framework checks whether it's loaded.
 3. **`AddOpenRoleplayFramework()`.**
 4. **The six features with settings:** `AddActorConversations`, `AddActorRoleplay`, `AddWorldWeather`, `AddWorldTime`, `AddCDN` and `AddDiscord`.
    - Call them all, even with empty options (`options => { }`).
@@ -42,6 +43,7 @@ public class Startup : IEcsStartup
         .AddTransient<BaseDataContext>(p => p.GetService<DataContext>())
         .AddStreamer()
         .AddColAndreas()
+        .AddOpenExtensions()
         .AddOpenRoleplayFramework()
         .AddActorConversations(o => { })
         .AddWorldWeather(o => { })

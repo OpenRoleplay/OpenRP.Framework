@@ -40,6 +40,10 @@ namespace OpenRP.Framework.Features.AccountSettingsFeature.Models.Configuration
                    .HasDefaultValue(1)
                    .IsRequired();
 
+            // Nullable so servers sharing the database keep working before they migrate; null means on.
+            builder.Property(a => a.GrassEnabled)
+                   .IsRequired(false);
+
             // Configure the one-to-one relationship with AccountModel.
             // Adjust the navigation on the AccountModel side if needed.
             builder.HasOne(a => a.AccountModel)

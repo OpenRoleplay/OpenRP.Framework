@@ -1,6 +1,6 @@
 # AccountSettings
 
-Settings shared by all characters of an account: whether you see global OOC chat and newbie chat, and a graphics preset.
+Settings shared by all characters of an account: whether you see global OOC chat and newbie chat, a graphics preset, and whether you see GTA SA's grass.
 
 ## How to use it
 
@@ -21,6 +21,10 @@ Settings shared by all characters of an account: whether you see global OOC chat
    | High | 2000 | 1.0 |
    | Very High | 2000 | 1.5 |
    | Ultra | 2000 | 2.0 |
+
+4. **Grass.** GTA SA's own grass, on unless you turn it off. It's applied on login and each time you switch it, through the Open Extensions component (`SetPlayerSkyFeature`). Your value wins over the grass [WorldVisuals](world-visuals.md) turns on for everyone.
+   - **Why it can be set before the client plugin connects:** the component keeps the value and sends it again when the plugin connects.
+   - **Without the component** the row isn't shown, since it would do nothing.
 
 ## Known limitations
 

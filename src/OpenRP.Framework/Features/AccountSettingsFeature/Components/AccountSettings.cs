@@ -36,5 +36,11 @@ namespace OpenRP.Framework.Features.AccountSettingsFeature.Components
         {
             return _accountSettingsModel.NewbieChatEnabled;
         }
+
+        /// <summary>Whether the player sees GTA SA's grass. On unless they turned it off.</summary>
+        public bool IsGrassEnabled()
+        {
+            return _accountSettingsModel.GrassEnabled ?? true;
+        }
     }
 }

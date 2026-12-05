@@ -41,6 +41,7 @@ One row per account, → `Accounts` (cascade).
 | `AccountGraphicPreset` | enum | Low, Medium, High, VeryHigh, Ultra |
 | `GlobalChatEnabled` | bool | Default true |
 | `NewbieChatEnabled` | bool | Default true |
+| `GrassEnabled` | bool? | Whether GTA SA's grass is shown. Null means on |
 
 ## Characters
 
