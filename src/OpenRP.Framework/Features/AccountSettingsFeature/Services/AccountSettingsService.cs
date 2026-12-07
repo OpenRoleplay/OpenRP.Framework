@@ -13,8 +13,9 @@ using System.Threading.Tasks;
 using OpenRP.Framework.Features.Players.Extensions;
 using OpenRP.Framework.Database;
 using OpenRP.OpenMp.Streamer;
+using OpenRP.OpenMp.OpenExtensions;
 using OpenRP.Framework.Shared.Chat.Enums;
-using OpenRP.Framework.Shared.Chat.Extensions;
+using OpenRP.Framework.Shared.Chat.Extensions;
 using OpenRP.Framework.Shared.Dialogs.Extensions;
 
 namespace OpenRP.Framework.Features.AccountSettingsFeature.Services
@@ -24,11 +25,13 @@ namespace OpenRP.Framework.Features.AccountSettingsFeature.Services
         private readonly IStreamerService _streamerService;
         private readonly IDialogService _dialogService;
         private readonly BaseDataContext _dataContext;
-        public AccountSettingsService(IStreamerService streamerService, IDialogService dialogService, BaseDataContext dataContext)
+        private readonly IOpenExtensionsService _openExtensions;
+        public AccountSettingsService(IStreamerService streamerService, IDialogService dialogService, BaseDataContext dataContext, IOpenExtensionsService openExtensions)
         {
             _streamerService = streamerService;
             _dialogService = dialogService;
             _dataContext = dataContext;
+            _openExtensions = openExtensions;
         }
 
         public AccountSettings? ReloadAccountSettings(Player player)
@@ -42,6 +45,7 @@ namespace OpenRP.Framework.Features.AccountSettingsFeature.Services
                 AccountSettings accountSettings = GetAccountSettings(player);
 
                 ReloadGraphicPreset(player, accountSettings);
+                SetGrassForPlayer(player, accountSettings);
 
                 return accountSettings;
             }
@@ -191,6 +195,37 @@ namespace OpenRP.Framework.Features.AccountSettingsFeature.Services
             return accountSettings.GetNewbieChatEnabled() ? $"{Color.Green}Enabled" : $"{Color.DarkRed}Disabled";
         }
 
+        // The component keeps this per-player value and sends it again when the player's plugin connects, so it
+        // can be set before the plugin is ready. It wins over the grass WorldVisualsSystem sets for everyone.
+        private void SetGrassForPlayer(Player player, AccountSettings accountSettings)
+        {
+            if (!_openExtensions.IsAvailable)
+            {
+                return;
+            }
+            _openExtensions.SetPlayerSkyFeature(player, SkyFeature.Grass, accountSettings.IsGrassEnabled());
+        }
+
+        /// <summary>Turns GTA SA's grass on or off for the player's account, saves it and applies it.</summary>
+        public void SwitchGrass(Player player, AccountSettings accountSettings)
+        {
+            ulong databaseId = accountSettings.GetDatabaseId();
+            AccountSettingsModel? accountSettingsModel = _dataContext.AccountSettings.Find(databaseId);
+            if (accountSettingsModel == null)
+            {
+                return;
+            }
+            accountSettingsModel.GrassEnabled = !accountSettings.IsGrassEnabled();
+            _dataContext.SaveChanges();
+            player.SendPlayerInfoMessage(PlayerInfoMessageType.INFO, $"Grass has been {(accountSettingsModel.GrassEnabled == true ? "enabled" : "disabled")}.");
+            ReloadAccountSettings(player);
+        }
+
+        private string GetCurrentGrassValue(AccountSettings accountSettings)
+        {
+            return accountSettings.IsGrassEnabled() ? $"{Color.Green}Enabled" : $"{Color.DarkRed}Disabled";
+        }
+
         public void OpenAccountSettingsDialog(Player player)
         {
             AccountSettings accountSettings = player.GetComponent<AccountSettings>();
@@ -201,6 +236,8 @@ namespace OpenRP.Framework.Features.AccountSettingsFeature.Services
 
             tablistDialog.AddHeaders("Graphics");
             int graphicPreset = tablistDialog.AddRow("Graphic Preset", GetCurrentGraphicPresetValue(accountSettings));
+            // Without the Open Extensions component the setting would do nothing, so it isn't offered.
+            int grass = _openExtensions.IsAvailable ? tablistDialog.AddRow("Grass", GetCurrentGrassValue(accountSettings)) : -1;
 
             tablistDialog.AddHeaders("Chats");
             int globalChat = tablistDialog.AddRow("OOC Chat", GetCurrentGlobalChatValue(accountSettings));
@@ -219,6 +256,12 @@ namespace OpenRP.Framework.Features.AccountSettingsFeature.Services
                 if (index == graphicPreset)
                 {
                     SwitchGraphicPreset(player, accountSettings);
+                    OpenAccountSettingsDialog(player);
+                }
+
+                if (grass >= 0 && index == grass)
+                {
+                    SwitchGrass(player, accountSettings);
                     OpenAccountSettingsDialog(player);
                 }
 

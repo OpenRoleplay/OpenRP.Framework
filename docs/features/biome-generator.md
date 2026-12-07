@@ -14,6 +14,10 @@ The generator that places them is closed-source and lives in the official gamemo
 4. **Saving to the World map.** The official gamemode's `/generateworld` doesn't spawn the objects. It saves them to a map named World, through the bulk service. Each run replaces the World's objects, so the world loads at startup, and admins can edit it with `/editmaps`. Each object's stream distance comes from its model's size, with a per-model override, capped at 300 m. Hemp and birch trees work because they are map objects: spawn handlers give them their behaviour. See [Maps](maps.md).
    - **Why:** objects placed at runtime are gone after a restart, and each run gave a different world. Saved in a map, the world is the same after a restart and can be edited.
 
+## Known limitations
+
+- **Grass and farmland objects are off for now.** The biomes' `Grass` weights and the Farmland biome's `Farmland` weight are commented out and added to `Nothing`, so the other objects stay as common as before. The Farmland biome now places nothing. GTA SA's own grass is used instead, switched on by [World visuals](world-visuals.md). Objects already saved in the World map stay until `/generateworld` runs again.
+
 ## How to add one
 
 | To add | Do |

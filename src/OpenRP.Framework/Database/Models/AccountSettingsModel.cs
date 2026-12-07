@@ -15,6 +15,9 @@ namespace OpenRP.Framework.Database.Models
         public bool GlobalChatEnabled { get; set; }
         public bool NewbieChatEnabled { get; set; }
 
+        /// <summary>Whether GTA SA's grass is shown. Null means on.</summary>
+        public bool? GrassEnabled { get; set; }
+
         // Navigational Properties
         public AccountModel AccountModel { get; set; }
 
