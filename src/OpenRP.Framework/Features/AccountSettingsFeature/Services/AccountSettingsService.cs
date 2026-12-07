@@ -45,7 +45,7 @@ namespace OpenRP.Framework.Features.AccountSettingsFeature.Services
                 AccountSettings accountSettings = GetAccountSettings(player);
 
                 ReloadGraphicPreset(player, accountSettings);
-                ApplyGrassSetting(player, accountSettings);
+                SetGrassForPlayer(player, accountSettings);
 
                 return accountSettings;
             }
@@ -197,7 +197,7 @@ namespace OpenRP.Framework.Features.AccountSettingsFeature.Services
 
         // The component keeps this per-player value and sends it again when the player's plugin connects, so it
         // can be set before the plugin is ready. It wins over the grass WorldVisualsSystem sets for everyone.
-        private void ApplyGrassSetting(Player player, AccountSettings accountSettings)
+        private void SetGrassForPlayer(Player player, AccountSettings accountSettings)
         {
             if (!_openExtensions.IsAvailable)
             {
@@ -206,6 +206,7 @@ namespace OpenRP.Framework.Features.AccountSettingsFeature.Services
             _openExtensions.SetPlayerSkyFeature(player, SkyFeature.Grass, accountSettings.IsGrassEnabled());
         }
 
+        /// <summary>Turns GTA SA's grass on or off for the player's account, saves it and applies it.</summary>
         public void SwitchGrass(Player player, AccountSettings accountSettings)
         {
             ulong databaseId = accountSettings.GetDatabaseId();
