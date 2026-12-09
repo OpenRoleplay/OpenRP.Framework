@@ -21,21 +21,25 @@ namespace OpenRP.Framework.Shared.InteractionPoints.Components
             _options = options;
         }
 
+        /// <summary>Where the point is, as the feature set it.</summary>
         public Vector3 GetPosition()
         {
             return _options.Position;
         }
 
+        /// <summary>How near a player has to be to use the point.</summary>
         public float GetRange()
         {
             return _options.Range;
         }
 
+        /// <summary>The point's short name, such as "ATM", shown when several points share a spot.</summary>
         public string GetPrompt()
         {
             return _options.Prompt;
         }
 
+        /// <summary>How far the player is from the point, ignoring interior and virtual world.</summary>
         public float GetDistanceTo(Player player)
         {
             return Vector3.Distance(_options.Position, player.Position);
@@ -63,11 +67,13 @@ namespace OpenRP.Framework.Shared.InteractionPoints.Components
             }
         }
 
+        /// <summary>Keeps the label the service made, so it's destroyed with the point.</summary>
         public void SetLabel(DynamicTextLabel label)
         {
             _label = label;
         }
 
+        /// <summary>Keeps the marker pickup the service made, so it's destroyed with the point.</summary>
         public void SetMarker(DynamicPickup marker)
         {
             _marker = marker;

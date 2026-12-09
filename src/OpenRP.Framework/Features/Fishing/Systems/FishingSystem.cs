@@ -13,15 +13,6 @@ namespace OpenRP.Framework.Features.Fishing.Systems
             fishingService.UpdateFishers();
         }
 
-        [Event]
-        public void OnPlayerKeyStateChange(Player player, Keys newKeys, Keys oldKeys, IFishingService fishingService)
-        {
-            if (newKeys.HasFlag(Keys.Yes) && !oldKeys.HasFlag(Keys.Yes))
-            {
-                fishingService.LandBite(player);
-            }
-        }
-
         // The issuer, weapon and body part are declared as the types SampSharp sends them in. They aren't used.
         [Event]
         public void OnPlayerTakeDamage(Player player, EntityId issuer, float amount, uint weapon, SampSharp.OpenMp.Core.Api.BodyPart bodyPart, IFishingService fishingService)

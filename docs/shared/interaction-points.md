@@ -19,6 +19,8 @@ A spot in the world where a player can do something: a door, an ATM, a dropped i
 
 **Why Y:** SA-MP syncs only a few keys, and Y is already the action key (fishing uses it for a bite). Players learn one key for everything, with or without Open Extensions.
 
+**While a fish bites,** Y only lands the fish. See [Features that need Y themselves](#features-that-need-y-themselves).
+
 **Why the pickup is only a marker:** a walk-in pickup opens menus by accident when you walk past or stand near it during a scene.
 
 ## How it works
@@ -29,17 +31,26 @@ A spot in the world where a player can do something: a door, an ATM, a dropped i
    - **Map objects** (ATMs, plants): from the spawn handler's `OnMapObjectSpawned` and `OnMapObjectMoved`.
    - **Runtime spots** (dropped items, coops): when they're created.
 3. **Commands** use `GetNearest<T>(player)`: the nearest point in range, in the player's interior and virtual world, whose entity has the feature's component `T`.
-4. **Y:** `InteractionPointKeySystem` picks the nearest point (or asks, when several share the spot) and publishes [`OnPlayerInteracted`](../server-events.md#onplayerinteracted) (`Player`, `Point`). Each feature reacts in its own `[ServerEvent]` handler, only when `args.Point.GetComponent<T>()` is its own component.
+4. **Y:** `InteractionPointKeySystem` first lets a feature [claim the key](#features-that-need-y-themselves). Otherwise it picks the nearest point (or asks, when several share the spot) and publishes [`OnPlayerInteracted`](../server-events.md#onplayerinteracted) (`Player`, `Point`). Each feature reacts in its own `[ServerEvent]` handler, only when `args.Point.GetComponent<T>()` is its own component.
 5. **Removing** a point (`RemovePoint`, or destroying the entity) removes its label and pickup and leaves the feature's other children, such as its object, alone.
 
 **Why the shared part saves nothing:** a point on its own means nothing. What it does, who owns it and where it is belong to the feature's own row or object, so the point is a copy that's rebuilt from it, never a second place to keep in step.
 
 **Why an event for Y:** the key system never calls a feature, so a new kind of spot needs no change here.
 
+### Features that need Y themselves
+
+Some features need Y for something that isn't a spot, such as landing a fish. They implement `IInteractionKeyClaim` (`TryUseInteractionKey(player)`: use the key if needed now, and say so) and register it as a singleton in their own `Add…()`. Y asks every claim first and only uses a point when none took the key. Claims also run in a vehicle, where points don't.
+
+| Claim | Takes Y when |
+|---|---|
+| `FishingInteractionKeyClaim` | A fish is biting on the player's line |
+
+**Why one Y handler with claims:** if each feature had its own Y handler, the result would depend on which runs first. Fishing would land the catch, then a point would see no bite and pick up the item at the player's feet.
+
 ## Known limitations
 
-- **Y on foot only.** In a vehicle Y does nothing; commands still work.
-- **Y during a fishing bite:** while a fish bites at a spot, Y does both.
+- **Points on foot only.** In a vehicle Y only reaches [claims](#features-that-need-y-themselves), not points; commands still work.
 - **Dropped items and coops are in every interior and virtual world,** as before: neither is saved per world.
 - **No "you're near" hint** until a key or command: the label is the hint.
 
@@ -48,7 +59,8 @@ A spot in the world where a player can do something: a door, an ATM, a dropped i
 - **Code:** `Shared/InteractionPoints/`.
 - **`InteractionPoint`** (component): `IsPlayerInRange`, `GetDistanceTo`, `GetPrompt`, `SetLabelText` (for labels with live information).
 - **`InteractionPointOptions`:** what a feature passes in. `GetLabelText()` gives the default "{Prompt}", then "Press Y or use {CommandHint}".
-- **`IInteractionPointService`:** `SetPoint`, `RemovePoint`, `GetPointsInRange` (nearest first), `GetNearest<T>`, `InteractAtNearestPoint`.
+- **`IInteractionPointService`:** `SetPoint`, `RemovePoint`, `GetPointsInRange` (nearest first), `GetNearest<T>`, `UseInteractionKey` (claims, then the nearest point), `InteractAtNearestPoint`.
+- **`IInteractionKeyClaim`:** for features that need Y themselves.
 - **Used by:** Properties (`SetDoorPoint`), Banking (`SetAtmPoint`), DroppedItems, ChickenCoops and Harvestables, each with an `…InteractionServerSystem`.
 
 Want more? → [Server events](../server-events.md) · [Dialogs](dialogs.md)

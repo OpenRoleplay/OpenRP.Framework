@@ -14,6 +14,9 @@ namespace OpenRP.Framework.Features.Fishing.Services
         /// </summary>
         void UpdateFishers();
 
+        /// <summary>Whether a fish is biting on the player's line right now.</summary>
+        bool IsBiting(Player player);
+
         /// <summary>
         /// Lands the catch when a fish is biting on the player's line.
         /// </summary>

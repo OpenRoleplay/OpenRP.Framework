@@ -24,7 +24,13 @@ namespace OpenRP.Framework.Shared.InteractionPoints.Services
         T? GetNearest<T>(Player player) where T : Component;
 
         /// <summary>
-        /// Y was pressed: publishes <c>OnPlayerInteracted</c> for the nearest point, or lets the player choose when
+        /// Y was pressed: a feature that claims the key (landing a fish) gets it first, otherwise the player uses the
+        /// nearest point.
+        /// </summary>
+        void UseInteractionKey(Player player);
+
+        /// <summary>
+        /// Publishes <c>OnPlayerInteracted</c> for the nearest point, or lets the player choose when
         /// several points share the spot. Does nothing in a vehicle, without a character or away from points.
         /// </summary>
         void InteractAtNearestPoint(Player player);
