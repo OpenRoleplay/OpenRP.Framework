@@ -8,7 +8,7 @@ To run a server on the Framework, you make a [host](glossary.md#host): a SampSha
   - SampSharp 1.0;
   - the streamer: `streamer` from [KoertLichtendonk/omp-streamer-component](https://github.com/KoertLichtendonk/omp-streamer-component) plus `OpenRP.OpenMp.Streamer.Native` from [OpenRP.OpenMp.Streamer](https://github.com/OpenRoleplay/OpenRP.OpenMp.Streamer);
   - ColAndreas for open.mp (`colandreas`), with `ColAndreas.cadb`;
-  - optional: the Open Extensions component (`openext`), which isn't publicly available. Without it, the features that use it (the [roleplay HUD](features/hud.md) and [GTA SA's grass](features/world-visuals.md)) do nothing.
+  - optional: the Open Extensions component (`openext`), which isn't publicly available. Without it, the features that use it (the [roleplay HUD](features/hud.md) and [GTA SA's grass](features/world-visuals.md)) do nothing, and [weather changes](features/world-weather.md) are instant instead of fading in.
 - MySQL or MariaDB
 - .NET 10
 - the `OpenRP.Framework` package

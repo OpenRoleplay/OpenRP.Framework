@@ -25,7 +25,7 @@ namespace OpenRP.Framework.Features.WorldWeather.Systems
         }
 
         [Timer(5000)]
-        public void UpdateWorldWeather(IEntityManager entityManager, IWorldWeatherService worldWeatherService, IWorldWindDirectionService worldWindDirectionService, IWorldTimeService worldTimeService)
+        public void UpdateWorldWeather(IEntityManager entityManager, IWorldWeatherService worldWeatherService, IWorldWindDirectionService worldWindDirectionService, IWorldTimeService worldTimeService, IPlayerWorldWeatherService playerWorldWeatherService)
         {
             List<Player> players = entityManager.GetComponents<Player>().ToList();
             foreach (Player player in players)
@@ -38,7 +38,7 @@ namespace OpenRP.Framework.Features.WorldWeather.Systems
 
                 Vector3 pos = player.Position;
                 int weatherId = worldWeatherService.GetWeatherAt(pos);
-                player.SetWeather(weatherId);
+                playerWorldWeatherService.SetPlayerWorldWeather(player, weatherId);
 
                 DebugSettings debugSettings = _debugSettingsService.GetDebugSettings(player);
 

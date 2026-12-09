@@ -18,7 +18,8 @@ namespace OpenRP.Framework.Features.WorldWeather.Extensions
             return services
                 .Configure(configureOptions)
                 .AddSingleton<IWorldWeatherService, WorldWeatherService>()
-                .AddSingleton<IWorldWindDirectionService, WorldWindDirectionService>();
+                .AddSingleton<IWorldWindDirectionService, WorldWindDirectionService>()
+                .AddSingleton<IPlayerWorldWeatherService, PlayerWorldWeatherService>();
         }
     }
 }
