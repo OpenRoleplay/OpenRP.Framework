@@ -50,7 +50,7 @@ Some features need Y for something that isn't a spot, such as landing a fish. Th
 
 ## Known limitations
 
-- **Y on foot only.** In a vehicle Y does nothing; commands still work.
+- **Points on foot only.** In a vehicle Y only reaches [claims](#features-that-need-y-themselves), not points; commands still work.
 - **Dropped items and coops are in every interior and virtual world,** as before: neither is saved per world.
 - **No "you're near" hint** until a key or command: the label is the hint.
 
