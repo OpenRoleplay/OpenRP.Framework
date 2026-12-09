@@ -10,7 +10,6 @@ namespace OpenRP.Framework.Features.DroppedItems.Components
     /// </summary>
     public class DroppedItem : Component
     {
-        private const float PickupRange = 1.5f;
 
         private readonly DroppedInventoryItemModel _droppedItemModel;
 
@@ -68,11 +67,6 @@ namespace OpenRP.Framework.Features.DroppedItems.Components
         public Vector3 GetRotation()
         {
             return new Vector3(_droppedItemModel.RotX ?? 0, _droppedItemModel.RotY ?? 0, _droppedItemModel.RotZ ?? 0);
-        }
-
-        public bool IsPlayerNearby(Player player)
-        {
-            return player.IsInRangeOfPoint(PickupRange, GetPosition());
         }
     }
 }

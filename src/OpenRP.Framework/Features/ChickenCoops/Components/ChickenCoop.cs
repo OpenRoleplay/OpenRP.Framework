@@ -1,5 +1,5 @@
 using OpenRP.Framework.Shared;
-using OpenRP.OpenMp.Streamer;
+using OpenRP.Framework.Shared.InteractionPoints.Components;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using System;
@@ -11,7 +11,6 @@ namespace OpenRP.Framework.Features.ChickenCoops.Components
     /// </summary>
     public class ChickenCoop : Component
     {
-        private const float NearbyRange = 3.0f;
         private static readonly TimeSpan BreedInterval = TimeSpan.FromHours(1);
         private static readonly TimeSpan LayInterval = TimeSpan.FromMinutes(15);
 
@@ -44,11 +43,6 @@ namespace OpenRP.Framework.Features.ChickenCoops.Components
         public bool HasEggs()
         {
             return _eggs > 0;
-        }
-
-        public bool IsPlayerNearby(Player player)
-        {
-            return player.IsInRangeOfPoint(NearbyRange, _position);
         }
 
         public void RemoveOneEgg()
@@ -102,16 +96,21 @@ namespace OpenRP.Framework.Features.ChickenCoops.Components
             string verbToBe = _chickens == 1 ? "is" : "are";
 
             return $"** There {verbToBe} {_chickens} {chickenWord} with {_eggs} {eggWord} in the chicken coop. **\n\n" +
-                $"{ChatColor.LightGray}(( Use /collectegg to collect an egg. ))";
+                $"{ChatColor.LightGray}(( Press Y or use /collectegg to collect an egg. ))";
+        }
+
+        /// <summary>
+        /// Whether the player stands at the coop, by its interaction point.
+        /// </summary>
+        public bool IsPlayerNearby(Player player)
+        {
+            InteractionPoint? point = GetComponent<InteractionPoint>();
+            return point != null && point.IsPlayerInRange(player);
         }
 
         private void UpdateLabel()
         {
-            DynamicTextLabel? label = this.GetComponentInChildren<DynamicTextLabel>();
-            if (label != null)
-            {
-                label.Text = GetLabelText();
-            }
+            GetComponent<InteractionPoint>()?.SetLabelText(GetLabelText());
         }
     }
 }

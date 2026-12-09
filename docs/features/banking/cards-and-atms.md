@@ -7,7 +7,7 @@ A debit card is an item that lets whoever holds it, and knows its 4-digit PIN, u
 | Where | What |
 |---|---|
 | Teller, account menu: **Debit card** | Order a card (an optional name, then the PIN twice), rename it, change the PIN, block it, unblock it, or order a new one |
-| `/atm` within 2 units of an ATM | Choose a card if you carry several, type the PIN, then **Balance**, **Withdraw cash** or **Deposit cash** |
+| `/atm` or Y within 2 units of an ATM | Choose a card if you carry several, type the PIN, then **Balance**, **Withdraw cash** or **Deposit cash** |
 | Inventory, **Use** on a card | At an ATM: the ATM with that card. Elsewhere: the card's details and **Rename the card** |
 
 **In the inventory** a card shows its bank, account and digits, so you can tell them apart: "SAB debit card: Savings ...4821". A named card puts its name first: "Groceries (SAB debit card: Savings ...4821)". "Blocked", "Cancelled" or "Account closed" shows under Extra Information.
@@ -35,7 +35,7 @@ Every placed [map object](../maps.md) of model **2942** (`kmb_atm1`) is an ATM. 
 
 **Why only placed objects:** GTA SA doesn't place `kmb_atm1` in the world itself, and its other ATM models (`kmb_atm2`, `kmb_atm3`) are broken variants. A separate list of ATMs would drift from the maps.
 
-An ATM works in the object's interior and virtual world (or all of them, when the object is set to -1).
+An ATM works in the object's interior and virtual world (or all of them, when the object is set to -1). Each ATM is an [interaction point](../../shared/interaction-points.md), with the label "ATM", then "Press Y or use /atm", and it follows the object when a mapper moves it.
 
 ## Known limitations
 
@@ -47,9 +47,10 @@ An ATM works in the object's interior and virtual world (or all of them, when th
 
 - **Services:**
   - `IBankCardService`: issuing (the card row, then the item with `[BANK_CARD_ID=n]`, saved at once), PINs, blocking, names, `GetUseError`;
-  - `IAtmService`: finding ATMs, withdrawals within the limit, pending deposits, `CreditDueDeposits`;
+  - `IAtmService`: the ATM's interaction point (`AddAtm`, `SetAtmPoint`), finding ATMs (`GetNearbyAtm`, `IsPlayerAtAtm`, both through the point), withdrawals within the limit, pending deposits, `CreditDueDeposits`;
   - `BankCardNameProvider`: the card's inventory name (an `IInventoryItemNameProvider`, see [Inventories](../inventories.md#deep-dive));
-  - `AtmMapObjectSpawnHandler`: puts an `Atm` component on each spawned ATM object.
+  - `AtmMapObjectSpawnHandler`: puts an `Atm` component and its interaction point on each spawned ATM object, and moves the point when the object is moved;
+  - `AtmInteractionServerSystem`: Y at an ATM opens it, like `/atm`.
 - **PINs** are hashed with BCrypt, like passwords. Hashing and checking run on a worker thread, so the server doesn't wait.
 - **The limit** adds up the card's withdrawals of the last 24 hours (`BankTransactions.BankCardId`) in the same transaction as the debit. It locks the card row first, so two withdrawals with one card, even on two servers, can't both pass it.
 - **Pending deposits:** `BankingSystem` runs every minute. Each due deposit is claimed by setting `CreditedAt` in the same transaction as the credit, so two servers never credit it twice. The row keeps the ATM's position, interior and world.

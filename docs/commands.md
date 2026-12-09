@@ -83,7 +83,7 @@ All player commands of the Framework, grouped as in `/help`. `[argument]` is req
 
 | Command | Groups | Description | Feature |
 |---|---|---|---|
-| `/atm` | Default | Use the ATM you're standing at, with a debit card. | [Banking](features/banking/cards-and-atms.md) |
+| `/atm` | Default | Use the ATM you're standing at, with a debit card. Y does the same. | [Banking](features/banking/cards-and-atms.md) |
 | `/bank` | Default | Open the bank menu at the teller you're standing at. | [Banking](features/banking.md) |
 
 ## Character
@@ -145,13 +145,13 @@ All player commands of the Framework, grouped as in `/help`. `[argument]` is req
 
 | Command | Groups | Description | Feature |
 |---|---|---|---|
-| `/collectegg` | Default | Collect an egg from the chicken coop you're at. Crouch so you don't scare the chickens. | [ChickenCoops](features/chicken-coops.md) |
+| `/collectegg` | Default | Collect an egg from the chicken coop you're at. Crouch so you don't scare the chickens. Y does the same. | [ChickenCoops](features/chicken-coops.md) |
 
 ## Gathering
 
 | Command | Groups | Description | Feature |
 |---|---|---|---|
-| `/harvest [resource]` | Default | Harvest a resource. | [Harvestables](features/harvestables.md) |
+| `/harvest [resource]` | Default | Harvest a resource. Y at a plant does the same. | [Harvestables](features/harvestables.md) |
 
 ## Info
 
@@ -163,7 +163,7 @@ All player commands of the Framework, grouped as in `/help`. `[argument]` is req
 
 | Command | Groups | Description | Feature |
 |---|---|---|---|
-| `/pickup` | Default | Pickup a dropped item from the ground. | [DroppedItems](features/dropped-items.md) |
+| `/pickup` | Default | Pickup a dropped item from the ground. Y does the same. | [DroppedItems](features/dropped-items.md) |
 
 ## Jobs > Fishing
 
@@ -203,8 +203,8 @@ All player commands of the Framework, grouped as in `/help`. `[argument]` is req
 
 | Command | Groups | Description | Feature |
 |---|---|---|---|
-| `/enter` | Default | Go through the property door you're standing at. | [Properties](features/properties.md) |
-| `/exit` | Default | Go through the property door you're standing at. | [Properties](features/properties.md) |
+| `/enter` | Default | Go through the property door you're standing at. Y does the same. | [Properties](features/properties.md) |
+| `/exit` | Default | Go through the property door you're standing at. Y does the same. | [Properties](features/properties.md) |
 
 ## Tester
 

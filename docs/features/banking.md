@@ -7,7 +7,7 @@ Banks hold accounts, and each account has its own OBAN (Open Bank Account Number
 | Command | Groups | Does |
 |---|---|---|
 | `/bank` | Default | Opens the bank menu at the teller you're standing at |
-| `/atm` | Default | Uses the ATM you're standing at, with a debit card. See [Debit cards and ATMs](banking/cards-and-atms.md) |
+| `/atm` (or Y) | Default | Uses the nearest ATM you're standing at, with a debit card. See [Debit cards and ATMs](banking/cards-and-atms.md) |
 | `/editbanks` | Admin | Banks, their fee, branches, tellers and property accounts, and looking up an OBAN. See [Tellers](banking/tellers.md) |
 
 **Talking to a teller** opens the matching form:

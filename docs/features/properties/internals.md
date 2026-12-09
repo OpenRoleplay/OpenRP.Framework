@@ -7,15 +7,15 @@ How properties are built (`Features/Properties/`). For what they do, see [Proper
 | Component | Holds |
 |---|---|
 | `Property` | name. `GetDoors()` skips deleted doors. Can be deleted (`IDeletable`) |
-| `PropertyDoor` | name, property, linked door, position, angle, interior, and the property it's inside. `GetLabelText()`, `IsInside()`, `IsPlayerNearby()`, `IsLinkedTo()` |
+| `PropertyDoor` | name, property, linked door, position, angle, interior, and the property it's inside. `GetLabelText()`, `IsInside()`, `IsLinkedTo()` |
 
-A door is a child entity of its property, and its label is a child of the door.
+A door is a child entity of its property. Its [interaction point](../../shared/interaction-points.md) is on the door's entity, and the point's label is a child of the door.
 
 ## Services
 
 | Service | Does |
 |---|---|
-| `IPropertyService` | Using doors, finding doors, labels, `MovePlayerToDoor` |
+| `IPropertyService` | Using doors (`UseNearbyDoor`, `UseDoor`), finding doors (`GetNearbyDoor` is the nearest door's point), `SetDoorPoint`/`RemoveDoorPoint`, `MovePlayerToDoor` |
 | `IPropertyEditorService` | Creating, renaming, moving, linking and deleting. Returns an error message, or null |
 | `IPropertyDialogService` | The editor menus, in `PropertyDialogService.Properties.cs` and `.Doors.cs` |
 | `IPropertyManager`, `IPropertyDoorManager` | [BaseManager](../../persistence/base-manager.md) persistence, with `CreateAndLoad` |
@@ -38,7 +38,8 @@ A door is a child entity of its property, and its label is a child of the door.
 - **Where a door leads:** `PropertyService.GetDestinationDoor(door)`: its own link, otherwise the lowest-numbered door linking to it (`GetDoorsLinkingTo`), otherwise nowhere. `/enter`, `/exit` and the editor all use it.
 - **Linking** (`PropertyEditorService.LinkDoors`) stores one direction. If the other door already links back, the door's own link is cleared instead, and a link that would close a loop is refused (`WouldCreateLoop`). **Why:** the links must stay cycle-free to fit in seed data.
 - **Creating with `CreateAndLoad`:** new properties and doors are created this way. **Why:** so they have an id at once, and can be linked straight away.
-- **`OnComponentLoaded`** redraws labels. **Why:** a rename on another server shows up after the sync.
+- **`OnComponentLoaded`** sets the door's interaction point again, label included, from the door and its property. **Why:** a move or rename on another server shows up after the sync.
+- **Y at a door:** `PropertyDoorInteractionServerSystem` handles `OnPlayerInteracted` and calls `UseDoor`.
 
 ## Systems and tables
 

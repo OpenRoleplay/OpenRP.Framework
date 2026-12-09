@@ -10,7 +10,8 @@ using OpenRP.Framework.Features.Players.Extensions;
 using OpenRP.Framework.Shared.Chat.Enums;
 using OpenRP.Framework.Shared.Chat.Extensions;
 using OpenRP.Framework.Shared.Chat.Services;
-using OpenRP.OpenMp.Streamer;
+using OpenRP.Framework.Shared.InteractionPoints.Entities;
+using OpenRP.Framework.Shared.InteractionPoints.Services;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using System;
@@ -23,6 +24,9 @@ namespace OpenRP.Framework.Features.ChickenCoops.Services
         private const int EggItemId = 36;
         private const int MessageStepCount = 3;
         private const float LabelDrawDistance = 3.0f;
+        private const float CoopRange = 3.0f;
+        private const string CoopPrompt = "Chicken coop";
+        private const string CollectEggCommand = "/collectegg";
         private const float SoundRange = 3.0f;
         private const string SoundDirectory = "sfx";
         private const string ChickenActivitySound = "chickenActivity.mp3";
@@ -32,16 +36,16 @@ namespace OpenRP.Framework.Features.ChickenCoops.Services
         private static readonly Color LabelColor = new Color(246, 165, 250);
 
         private readonly IEntityManager _entityManager;
-        private readonly IStreamerService _streamerService;
+        private readonly IInteractionPointService _interactionPointService;
         private readonly IChatService _chatService;
         private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<ChickenCoopService> _logger;
         private readonly Random _random = new Random();
 
-        public ChickenCoopService(IEntityManager entityManager, IStreamerService streamerService, IChatService chatService, IServiceProvider serviceProvider, ILogger<ChickenCoopService> logger)
+        public ChickenCoopService(IEntityManager entityManager, IInteractionPointService interactionPointService, IChatService chatService, IServiceProvider serviceProvider, ILogger<ChickenCoopService> logger)
         {
             _entityManager = entityManager;
-            _streamerService = streamerService;
+            _interactionPointService = interactionPointService;
             _chatService = chatService;
             _serviceProvider = serviceProvider;
             _logger = logger;
@@ -51,13 +55,26 @@ namespace OpenRP.Framework.Features.ChickenCoops.Services
         {
             EntityId entityId = ChickenCoopEntities.GenerateChickenCoopId();
             ChickenCoop coop = _entityManager.AddComponent<ChickenCoop>(entityId, position);
-            _streamerService.CreateDynamicTextLabel(coop.GetLabelText(), LabelColor, position, LabelDrawDistance, parent: entityId);
+            _interactionPointService.SetPoint(entityId, new InteractionPointOptions
+            {
+                Position = position,
+                Range = CoopRange,
+                Prompt = CoopPrompt,
+                CommandHint = CollectEggCommand,
+                LabelText = coop.GetLabelText(),
+                LabelColor = LabelColor,
+                LabelDrawDistance = LabelDrawDistance,
+            });
             return coop;
         }
 
         public void BeginCollectEgg(Player player)
         {
-            ChickenCoop? coop = GetNearbyCoop(player);
+            BeginCollectEgg(player, GetNearbyCoop(player));
+        }
+
+        public void BeginCollectEgg(Player player, ChickenCoop? coop)
+        {
             string? error = GetBeginCollectEggError(player, coop);
             if (error != null)
             {
@@ -230,7 +247,7 @@ namespace OpenRP.Framework.Features.ChickenCoops.Services
 
         private ChickenCoop? GetNearbyCoop(Player player)
         {
-            return _entityManager.GetComponents<ChickenCoop>().FirstOrDefault(coop => coop.IsPlayerNearby(player));
+            return _interactionPointService.GetNearest<ChickenCoop>(player);
         }
 
         private static bool IsCrouching(Player player)

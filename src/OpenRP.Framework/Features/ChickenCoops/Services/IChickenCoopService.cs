@@ -16,6 +16,11 @@ namespace OpenRP.Framework.Features.ChickenCoops.Services
         void BeginCollectEgg(Player player);
 
         /// <summary>
+        /// Starts collecting an egg from this coop, or tells the player why they can't.
+        /// </summary>
+        void BeginCollectEgg(Player player, ChickenCoop? coop);
+
+        /// <summary>
         /// Moves every egg collection whose next step is due one step further. Called on a timer.
         /// </summary>
         void ContinueEggCollections();

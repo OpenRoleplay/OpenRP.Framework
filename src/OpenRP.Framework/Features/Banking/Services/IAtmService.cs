@@ -1,5 +1,6 @@
 using OpenRP.Framework.Database.Models;
 using OpenRP.Framework.Features.Banking.Components;
+using OpenRP.Framework.Features.Maps.Components;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using System.Collections.Generic;
@@ -14,15 +15,23 @@ namespace OpenRP.Framework.Features.Banking.Services
     public interface IAtmService
     {
         /// <summary>
-        /// Makes the map object on this entity an ATM.
+        /// Makes the map object on this entity an ATM, with its interaction point.
         /// </summary>
-        void AddAtm(EntityId objectEntity, EntityId mapObjectEntity);
+        void AddAtm(EntityId objectEntity, MapObject mapObject);
 
         /// <summary>
-        /// The ATM the player stands at, or null.
+        /// Puts the ATM's interaction point (label, range, Y and /atm) where its map object is now, replacing the one it had.
+        /// </summary>
+        void SetAtmPoint(EntityId objectEntity, MapObject mapObject);
+
+        /// <summary>
+        /// The nearest ATM the player stands at, or null.
         /// </summary>
         Atm? GetNearbyAtm(Player player);
 
+        /// <summary>
+        /// Whether the player still stands at this ATM, in its interior and virtual world.
+        /// </summary>
         bool IsPlayerAtAtm(Player player, Atm atm);
 
         /// <summary>

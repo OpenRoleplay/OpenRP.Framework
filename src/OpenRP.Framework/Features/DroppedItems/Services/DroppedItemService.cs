@@ -13,6 +13,8 @@ using OpenRP.Framework.Features.Items.Entities;
 using OpenRP.Framework.Features.Players.Extensions;
 using OpenRP.Framework.Shared.Chat.Enums;
 using OpenRP.Framework.Shared.Chat.Extensions;
+using OpenRP.Framework.Shared.InteractionPoints.Entities;
+using OpenRP.Framework.Shared.InteractionPoints.Services;
 using OpenRP.Framework.Shared.ServerEvents.Entities.EventArgs;
 using OpenRP.Framework.Shared.ServerEvents.Services;
 using OpenRP.OpenMp.Streamer;
@@ -33,17 +35,22 @@ namespace OpenRP.Framework.Features.DroppedItems.Services
         private const int DefaultDropModelId = 1575;
         private const float LabelHeightAboveItem = 0.25f;
         private const float LabelDrawDistance = 1.5f;
+        private const float PickupRange = 1.5f;
+        private const string PickupCommand = "/pickup";
         private const float GroundRayCastEndZ = -100f;
 
         private readonly BaseDataContext _dataContext;
         private readonly IEntityManager _entityManager;
         private readonly IStreamerService _streamerService;
+        private readonly IInteractionPointService _interactionPointService;
         private readonly IColAndreasService _colAndreasService;
         private readonly IServerEventAggregator _serverEventAggregator;
         private readonly ILogger<DroppedItemService> _logger;
 
-        public DroppedItemService(BaseDataContext dataContext, IEntityManager entityManager, IStreamerService streamerService, IColAndreasService colAndreasService, IServerEventAggregator serverEventAggregator, ILogger<DroppedItemService> logger)
+        public DroppedItemService(BaseDataContext dataContext, IEntityManager entityManager, IStreamerService streamerService, IInteractionPointService interactionPointService,
+            IColAndreasService colAndreasService, IServerEventAggregator serverEventAggregator, ILogger<DroppedItemService> logger)
         {
+            _interactionPointService = interactionPointService;
             _dataContext = dataContext;
             _entityManager = entityManager;
             _streamerService = streamerService;
@@ -124,12 +131,23 @@ namespace OpenRP.Framework.Features.DroppedItems.Services
 
         public async Task PickupNearbyItem(Player player)
         {
+            DroppedItem? droppedItem = GetNearbyDroppedItem(player);
+            if (droppedItem == null)
+            {
+                player.SendPlayerInfoMessage(PlayerInfoMessageType.ERROR, "You are not near any dropped items!");
+                return;
+            }
+
+            await PickupItem(player, droppedItem);
+        }
+
+        public async Task PickupItem(Player player, DroppedItem droppedItem)
+        {
             try
             {
-                DroppedItem? droppedItem = GetNearbyDroppedItem(player);
-                if (droppedItem == null)
+                if (!droppedItem.IsComponentAlive)
                 {
-                    player.SendPlayerInfoMessage(PlayerInfoMessageType.ERROR, "You are not near any dropped items!");
+                    player.SendPlayerInfoMessage(PlayerInfoMessageType.ERROR, "Someone else already picked this up.");
                     return;
                 }
 
@@ -183,7 +201,7 @@ namespace OpenRP.Framework.Features.DroppedItems.Services
 
         private DroppedItem? GetNearbyDroppedItem(Player player)
         {
-            return _entityManager.GetComponents<DroppedItem>().FirstOrDefault(droppedItem => droppedItem.IsPlayerNearby(player));
+            return _interactionPointService.GetNearest<DroppedItem>(player);
         }
 
         private Item? GetItem(DroppedItem droppedItem)
@@ -311,12 +329,18 @@ namespace OpenRP.Framework.Features.DroppedItems.Services
 
             Vector3 position = droppedItem.GetPosition();
             _streamerService.CreateDynamicObject(itemModel.DropModelId ?? DefaultDropModelId, position, droppedItem.GetRotation(), parent: droppedItemEntityId);
-            _streamerService.CreateDynamicTextLabel(
-                $"{droppedItem.GetAmount()}x {itemModel.Name}\n/pickup to pickup",
-                Color.WhiteSmoke,
-                new Vector3(position.XY, position.Z + LabelHeightAboveItem),
-                LabelDrawDistance,
-                testLos: true, parent: droppedItemEntityId);
+            // Dropped items aren't saved per interior or virtual world, so their points are in every one, as their objects are.
+            _interactionPointService.SetPoint(droppedItemEntityId, new InteractionPointOptions
+            {
+                Position = position,
+                Range = PickupRange,
+                Prompt = $"{droppedItem.GetAmount()}x {itemModel.Name}",
+                CommandHint = PickupCommand,
+                LabelColor = Color.WhiteSmoke,
+                LabelDrawDistance = LabelDrawDistance,
+                LabelTestLos = true,
+                LabelOffset = new Vector3(0, 0, LabelHeightAboveItem),
+            });
         }
 
         /// <summary>

@@ -35,7 +35,7 @@ namespace OpenRP.Framework.Features.Harvestables.Services
 
         private void AddPlant(MapObject mapObject, DynamicObject dynamicObject)
         {
-            _harvestableService.AddHarvestable(dynamicObject.Entity, mapObject.GetModelId(), mapObject.GetPosition());
+            _harvestableService.AddHarvestable(dynamicObject.Entity, mapObject.GetModelId(), mapObject.GetPosition(), mapObject.GetInterior(), mapObject.GetVirtualWorld());
         }
     }
 }

@@ -40,7 +40,7 @@ Two services hold the map data. Only the store changes it.
 
 ## Spawn handlers
 
-A spawn handler attaches behaviour to the map objects of some models. The Harvestables feature uses one to make hemp a plant.
+A spawn handler attaches behaviour to the map objects of some models. Harvestables uses one to make hemp a plant, and Banking to make model 2942 an ATM. Both put an [interaction point](../../shared/interaction-points.md) on the object and set it again in the move hook.
 
 - **The interface:** `IMapObjectSpawnHandler`, in `Features/Maps/Entities/`. It has `Handles(modelId)`, `OnMapObjectSpawned(mapObject, dynamicObject)` and `OnMapObjectMoved(mapObject, dynamicObject)`. The move hook does nothing by default.
 - **Registration:** `services.AddMapObjectSpawnHandler<T>()`.

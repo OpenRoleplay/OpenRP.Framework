@@ -10,7 +10,6 @@ namespace OpenRP.Framework.Features.Properties.Components
     /// </summary>
     public class PropertyDoor : Component, IBaseDataComponent, IChangeable, IDeletable
     {
-        private const float NearbyRange = 3.0f;
         private const int OutsideInterior = 0;
 
         private readonly PropertyDoorModel _propertyDoorModel;
@@ -145,11 +144,6 @@ namespace OpenRP.Framework.Features.Properties.Components
         public bool IsInside()
         {
             return GetInsidePropertyId() != null;
-        }
-
-        public bool IsPlayerNearby(Player player)
-        {
-            return player.IsInRangeOfPoint(NearbyRange, GetPosition());
         }
 
         /// <summary>

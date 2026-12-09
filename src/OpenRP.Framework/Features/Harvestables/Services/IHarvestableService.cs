@@ -1,3 +1,4 @@
+using OpenRP.Framework.Shared.InteractionPoints.Components;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using System.Collections.Generic;
@@ -18,12 +19,13 @@ namespace OpenRP.Framework.Features.Harvestables.Services
 
         /// <summary>
         /// Turns an entity whose object the caller already created (for example a map spawn handler) into a
-        /// harvestable plant, with its text label. False when the model isn't harvestable.
+        /// harvestable plant, with its interaction point and label in that interior and virtual world (-1 for any).
+        /// False when the model isn't harvestable.
         /// </summary>
-        bool AddHarvestable(EntityId entityId, int modelId, Vector3 position);
+        bool AddHarvestable(EntityId entityId, int modelId, Vector3 position, int interior, int virtualWorld);
 
         /// <summary>
-        /// Removes the plant and its text label from the entity, so AddHarvestable can put them back elsewhere, for example
+        /// Removes the plant and its interaction point from the entity, so AddHarvestable can put them back elsewhere, for example
         /// after an editor move. The entity and its object stay.
         /// </summary>
         void RemoveHarvestable(EntityId entityId);
@@ -37,6 +39,11 @@ namespace OpenRP.Framework.Features.Harvestables.Services
         /// Starts harvesting the nearest plant of this resource, if the player can.
         /// </summary>
         void BeginHarvest(Player player, string resourceName);
+
+        /// <summary>
+        /// Starts harvesting the plant at this interaction point, if it is one and the player can.
+        /// </summary>
+        void BeginHarvestAt(Player player, InteractionPoint point);
 
         /// <summary>
         /// Completes every harvest whose time is up.

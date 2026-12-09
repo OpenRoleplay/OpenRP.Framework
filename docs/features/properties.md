@@ -1,12 +1,12 @@
 # Properties
 
-Buildings and places with doors. A door can lead to another door, usually an entrance outside to an exit inside. Players go through with `/enter` and `/exit`; admins build everything in-game with `/editproperties`.
+Buildings and places with doors. A door can lead to another door, usually an entrance outside to an exit inside. Players go through with Y, `/enter` or `/exit`; admins build everything in-game with `/editproperties`.
 
 ## How to use it
 
 | Command | Groups | Does |
 |---|---|---|
-| `/enter`, `/exit` | Default | Go through the door you're standing at (within 3 units) |
+| `/enter`, `/exit` (or Y) | Default | Go through the nearest door you're standing at (within 3 units, in its interior and virtual world) |
 | `/editproperties` | Admin | The property editor |
 
 To build a house:
@@ -18,7 +18,7 @@ See [The property editor](properties/editor.md).
 
 ## How it works
 
-1. **Doors.** A door has a position, a facing angle, an [interior](../glossary.md#interior) and a name. Its label reads, for example, "Entrance of Little Lady".
+1. **Doors.** A door has a position, a facing angle, an [interior](../glossary.md#interior) and a name. Each door is an [interaction point](../shared/interaction-points.md). Its label reads, for example, "Entrance of Little Lady", then "Press Y or use /enter".
 2. **Going through** puts you at the door it leads to: its spot, its angle, its interior and its virtual world.
    - **One link per pair.** Linking an entrance to its exit stores only "entrance → exit"; the exit has no link of its own, so it leads back to the door that links to it.
    - **Why:** seed data can't hold two doors that point at each other (EF Core can't insert such rows), so with one link per pair the links ship with the [default data](properties/default-data.md).

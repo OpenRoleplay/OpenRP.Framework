@@ -32,6 +32,7 @@ using OpenRP.Framework.Features.VirtualWorlds.Extensions;
 using OpenRP.Framework.Shared.Batteries.Extensions;
 using OpenRP.Framework.Shared.Chat.Extensions;
 using OpenRP.Framework.Shared.Commands.Extensions;
+using OpenRP.Framework.Shared.InteractionPoints.Extensions;
 using OpenRP.Framework.Shared.Logging.Extensions;
 using OpenRP.Framework.Shared.ServerEvents.Extensions;
 using SampSharp.ColAndreas.Entities.Services;
@@ -74,6 +75,7 @@ namespace OpenRP.Framework.Extensions
                 .AddFactions()
                 .AddJurisdictions()
                 .AddBatteries()
+                .AddInteractionPoints()
                 .AddPhones()
                 .AddRadios()
                 .AddBanking()

@@ -11,6 +11,9 @@ using OpenRP.Framework.Features.Currencies.Enums;
 using OpenRP.Framework.Features.Currencies.Services;
 using OpenRP.Framework.Features.Maps.Components;
 using OpenRP.Framework.Features.Players.Extensions;
+using OpenRP.Framework.Shared.InteractionPoints.Components;
+using OpenRP.Framework.Shared.InteractionPoints.Entities;
+using OpenRP.Framework.Shared.InteractionPoints.Services;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using System;
@@ -27,16 +30,22 @@ namespace OpenRP.Framework.Features.Banking.Services
         private const string WithdrawalReturnedDescription = "ATM withdrawal returned";
         private const string AtmDepositDescription = "ATM deposit";
         private const string AtmWithdrawalDescription = "ATM withdrawal";
+        private const string AtmPrompt = "ATM";
+        private const string AtmCommand = "/atm";
+        // The label floats above the machine rather than at its base.
+        private static readonly Vector3 AtmLabelOffset = new Vector3(0, 0, 1.0f);
 
         private readonly IBankingDatabase _database;
         private readonly IBankCardService _bankCardService;
         private readonly ICurrencyService _currencyService;
         private readonly IEntityManager _entityManager;
+        private readonly IInteractionPointService _interactionPointService;
         private readonly ILogger<AtmService> _logger;
 
         public AtmService(IBankingDatabase database, IBankCardService bankCardService, ICurrencyService currencyService, IEntityManager entityManager,
-            ILogger<AtmService> logger)
+            IInteractionPointService interactionPointService, ILogger<AtmService> logger)
         {
+            _interactionPointService = interactionPointService;
             _database = database;
             _bankCardService = bankCardService;
             _currencyService = currencyService;
@@ -44,27 +53,36 @@ namespace OpenRP.Framework.Features.Banking.Services
             _logger = logger;
         }
 
-        public void AddAtm(EntityId objectEntity, EntityId mapObjectEntity)
+        public void AddAtm(EntityId objectEntity, MapObject mapObject)
         {
-            _entityManager.AddComponent<Atm>(objectEntity, new object[] { mapObjectEntity });
+            _entityManager.AddComponent<Atm>(objectEntity, new object[] { mapObject.Entity });
+            SetAtmPoint(objectEntity, mapObject);
+        }
+
+        public void SetAtmPoint(EntityId objectEntity, MapObject mapObject)
+        {
+            // -1 in a map object means every interior or virtual world, which is what -1 means for a point too.
+            _interactionPointService.SetPoint(objectEntity, new InteractionPointOptions
+            {
+                Position = mapObject.GetPosition(),
+                Interior = mapObject.GetInterior(),
+                VirtualWorld = mapObject.GetVirtualWorld(),
+                Range = BankingRules.AtmRange,
+                Prompt = AtmPrompt,
+                CommandHint = AtmCommand,
+                LabelOffset = AtmLabelOffset,
+            });
         }
 
         public Atm? GetNearbyAtm(Player player)
         {
-            return _entityManager.GetComponents<Atm>()
-                .Where(atm => IsPlayerAtAtm(player, atm))
-                .OrderBy(atm => Vector3.Distance(atm.GetMapObject()!.GetPosition(), player.Position))
-                .FirstOrDefault();
+            return _interactionPointService.GetNearest<Atm>(player);
         }
 
         public bool IsPlayerAtAtm(Player player, Atm atm)
         {
-            MapObject? mapObject = atm.IsComponentAlive ? atm.GetMapObject() : null;
-            return mapObject != null
-                && player.IsComponentAlive
-                && IsInSameSpace(mapObject.GetInterior(), player.Interior)
-                && IsInSameSpace(mapObject.GetVirtualWorld(), player.VirtualWorld)
-                && Vector3.Distance(mapObject.GetPosition(), player.Position) <= BankingRules.AtmRange;
+            InteractionPoint? point = atm.IsComponentAlive ? atm.GetComponent<InteractionPoint>() : null;
+            return point != null && point.IsPlayerInRange(player);
         }
 
         public decimal GetRemainingWithdrawal(ulong cardId)
@@ -139,14 +157,6 @@ namespace OpenRP.Framework.Features.Banking.Services
                     _logger.LogError(exception, "Crediting ATM deposit {DepositId} failed.", deposit.Id);
                 }
             }
-        }
-
-        /// <summary>
-        /// -1 in a map object means every interior or virtual world.
-        /// </summary>
-        private static bool IsInSameSpace(int objectSpace, int playerSpace)
-        {
-            return objectSpace == -1 || objectSpace == playerSpace;
         }
 
         private (BankCardDetails? Card, string? Error) GetUsableCard(Player player, ulong cardId, decimal amount)

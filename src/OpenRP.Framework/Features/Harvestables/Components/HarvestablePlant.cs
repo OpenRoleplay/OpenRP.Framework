@@ -1,5 +1,5 @@
 using OpenRP.Framework.Features.Harvestables.Entities;
-using OpenRP.OpenMp.Streamer;
+using OpenRP.Framework.Shared.InteractionPoints.Components;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 
@@ -7,12 +7,10 @@ namespace OpenRP.Framework.Features.Harvestables.Components
 {
     /// <summary>
     /// A plant that can be harvested a limited number of times. Each plant type derives from this and can add its own
-    /// state and behaviour; its object and text label are child entities.
+    /// state and behaviour. Its object is a child entity; its interaction point and label are on its entity.
     /// </summary>
     public abstract class HarvestablePlant : Component, IHarvestableObject
     {
-        private const float HarvestRange = 3.0f;
-
         private readonly string _resourceName;
         private readonly Vector3 _labelPosition;
         private int _remainingHarvests;
@@ -49,9 +47,13 @@ namespace OpenRP.Framework.Features.Harvestables.Components
             return _remainingHarvests > 0;
         }
 
+        /// <summary>
+        /// Whether the player stands at the plant, in its interior and virtual world, by its interaction point.
+        /// </summary>
         public bool IsPlayerNearby(Player player)
         {
-            return player.IsInRangeOfPoint(HarvestRange, _labelPosition);
+            InteractionPoint? point = GetComponent<InteractionPoint>();
+            return point != null && point.IsPlayerInRange(player);
         }
 
         public void RemoveOneHarvest()
@@ -67,11 +69,7 @@ namespace OpenRP.Framework.Features.Harvestables.Components
 
         private void UpdateLabel()
         {
-            DynamicTextLabel? label = this.GetComponentInChildren<DynamicTextLabel>();
-            if (label != null)
-            {
-                label.Text = GetLabelText();
-            }
+            GetComponent<InteractionPoint>()?.SetLabelText(GetLabelText());
         }
     }
 }

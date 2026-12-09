@@ -6,8 +6,8 @@ using OpenRP.OpenMp.Streamer;
 namespace OpenRP.Framework.Features.Banking.Services
 {
     /// <summary>
-    /// Makes every placed ATM map object (kmb_atm1) an ATM. The ATM lives on the object's streamer entity, so it goes
-    /// away when the object despawns, and it reads its position from the map object, so editor moves need nothing.
+    /// Makes every placed ATM map object (kmb_atm1) an ATM. The ATM and its interaction point live on the object's
+    /// streamer entity, so they go away when the object despawns; the point follows the object when it's moved.
     /// </summary>
     public class AtmMapObjectSpawnHandler : IMapObjectSpawnHandler
     {
@@ -25,7 +25,12 @@ namespace OpenRP.Framework.Features.Banking.Services
 
         public void OnMapObjectSpawned(MapObject mapObject, DynamicObject dynamicObject)
         {
-            _atmService.AddAtm(dynamicObject.Entity, mapObject.Entity);
+            _atmService.AddAtm(dynamicObject.Entity, mapObject);
+        }
+
+        public void OnMapObjectMoved(MapObject mapObject, DynamicObject dynamicObject)
+        {
+            _atmService.SetAtmPoint(dynamicObject.Entity, mapObject);
         }
     }
 }
