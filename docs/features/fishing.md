@@ -24,7 +24,7 @@ Catch fish with a rod anywhere near water, or fit a Reefer with a net and trawl 
 
 1. **Cast.** `/fish` uses 1 bait and 1 rod use. A rod lasts 50 casts.
 2. **Wait.** A bite comes after 20 to 45 seconds, or half that near a [hotspot](#hotspots).
-3. **Bite.** You have 3 seconds to press **Y**. Too late, and the fish gets away.
+3. **Bite.** You have 3 seconds to press **Y**. Too late, and the fish gets away. During a bite, Y only lands the fish: it doesn't also use a nearby [interaction point](../shared/interaction-points.md), such as a catch lying at your feet.
 4. **Catch.** The catch goes into your inventory. If it doesn't fit, it lands at your feet.
 
 Moving away, getting hurt, dying or disconnecting ends the cast. The bait and rod use are gone.
@@ -96,6 +96,7 @@ The driver's fishing level decides the result, and the driver gets the experienc
   - `IFishingNetService` and `IFishingNetManager`: fitted nets and their storage;
   - `ITrawlService`: the trawl;
   - `IFishingNetDialogService`: the storage dialog. Each answer checks again that the player is still at the Reefer, still playing their character and still allowed to use the net.
+- **Y during a bite:** `FishingInteractionKeyClaim` claims the key from [interaction points](../shared/interaction-points.md#features-that-need-y-themselves) and lands the fish.
 - **Systems:** `FishingNetServerSystem` deletes the net of a deleted vehicle on [`OnVehicleDeleted`](../server-events.md#onvehicledeleted).
 - **Water zones:** `Helpers/WaterTypeHelper`.
 - **Skill:** the host seeds a skill named `Fishing`. Without it, players stay at level 0.

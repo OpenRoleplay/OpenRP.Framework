@@ -68,6 +68,11 @@ namespace OpenRP.Framework.Features.Fishing.Services
             }
         }
 
+        public bool IsBiting(Player player)
+        {
+            return player.GetComponent<PlayerFishing>()?.IsBiting() == true;
+        }
+
         public void LandBite(Player player)
         {
             PlayerFishing? fishing = player.GetComponent<PlayerFishing>();

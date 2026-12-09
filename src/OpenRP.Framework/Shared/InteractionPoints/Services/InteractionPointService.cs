@@ -27,11 +27,13 @@ namespace OpenRP.Framework.Shared.InteractionPoints.Services
         private readonly IStreamerService _streamerService;
         private readonly IDialogService _dialogService;
         private readonly IServerEventAggregator _serverEventAggregator;
+        private readonly IEnumerable<IInteractionKeyClaim> _keyClaims;
         private readonly ILogger<InteractionPointService> _logger;
 
         public InteractionPointService(IEntityManager entityManager, IStreamerService streamerService, IDialogService dialogService,
-            IServerEventAggregator serverEventAggregator, ILogger<InteractionPointService> logger)
+            IServerEventAggregator serverEventAggregator, IEnumerable<IInteractionKeyClaim> keyClaims, ILogger<InteractionPointService> logger)
         {
+            _keyClaims = keyClaims;
             _entityManager = entityManager;
             _streamerService = streamerService;
             _dialogService = dialogService;
@@ -78,6 +80,16 @@ namespace OpenRP.Framework.Shared.InteractionPoints.Services
                 .FirstOrDefault(component => component != null);
         }
 
+        public void UseInteractionKey(Player player)
+        {
+            if (IsKeyClaimed(player))
+            {
+                return;
+            }
+
+            InteractAtNearestPoint(player);
+        }
+
         public void InteractAtNearestPoint(Player player)
         {
             if (!CanInteract(player))
@@ -94,6 +106,12 @@ namespace OpenRP.Framework.Shared.InteractionPoints.Services
             {
                 OpenPointChoice(player, pointsOnSpot);
             }
+        }
+
+        // Claims run before the vehicle check: a feature may need Y where points don't apply, such as fishing from a boat.
+        private bool IsKeyClaimed(Player player)
+        {
+            return _keyClaims.Any(claim => claim.TryUseInteractionKey(player));
         }
 
         private static bool CanInteract(Player player)
