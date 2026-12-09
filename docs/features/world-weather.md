@@ -48,5 +48,6 @@ The weather comes from noise (`Shared/FastNoiseLite`). The wind has a direction 
   - `IWorldWeatherService`: `GetWeatherAt`, `PredictWeather`, `GetWindSpeedAt`, `GetTemperatureAt`, `IsPositionHumid` and `IsPositionArid`;
   - `IWorldWindDirectionService`;
   - `IPlayerWorldWeatherService`: `SetPlayerWorldWeather`, which picks between instant and blended. The `WorldWeatherShown` component marks a player who has had a world weather.
+- **Services used:** `IOpenExtensionsService` from the `OpenRP.OpenMp.OpenExtensions` package, which the host registers with `AddOpenExtensions()` (see [Getting started](../getting-started.md)).
 
 Want more? → [WorldTime](world-time.md) · [DebugSettings](debug-settings.md)
