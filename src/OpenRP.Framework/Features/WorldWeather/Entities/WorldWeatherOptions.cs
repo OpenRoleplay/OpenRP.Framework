@@ -29,6 +29,9 @@ namespace OpenRP.Framework.Features.WorldWeather.Entities
         public double MapYMin { get; set; } = -3000;
         public double MapYMax { get; set; } = 3000;
 
+        // How long a change of a player's weather takes to fade in, when Open Extensions is available.
+        public TimeSpan WeatherBlendDuration { get; set; } = TimeSpan.FromSeconds(30);
+
         // Seed for noise
         public int Seed { get; set; } = Environment.TickCount;
     }
