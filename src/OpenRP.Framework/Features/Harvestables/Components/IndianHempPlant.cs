@@ -18,7 +18,7 @@ namespace OpenRP.Framework.Features.Harvestables.Components
             {
                 return $"{ChatColor.Highlight}Indian Hemp (Apocynum Cannabinum)\n{ChatColor.White}No leaves left";
             }
-            return $"{ChatColor.Highlight}Indian Hemp (Apocynum Cannabinum)\n{ChatColor.White}{GetRemainingHarvests()} leaves remaining\n\nUse {ChatColor.Highlight}/harvest {GetResourceName()}";
+            return $"{ChatColor.Highlight}Indian Hemp (Apocynum Cannabinum)\n{ChatColor.White}{GetRemainingHarvests()} leaves remaining\n\nPress Y or use {ChatColor.Highlight}/harvest {GetResourceName()}";
         }
     }
 }

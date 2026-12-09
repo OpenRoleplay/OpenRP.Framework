@@ -11,7 +11,12 @@ namespace OpenRP.Framework.Features.Properties.Services
         void UseNearbyDoor(Player player);
 
         /// <summary>
-        /// The door the player is standing at, or null when there is none.
+        /// Moves the player through this door to the door it leads to, or tells them why not.
+        /// </summary>
+        void UseDoor(Player player, PropertyDoor door);
+
+        /// <summary>
+        /// The nearest door the player is standing at, in their interior and virtual world, or null when there is none.
         /// </summary>
         PropertyDoor? GetNearbyDoor(Player player);
 
@@ -42,13 +47,14 @@ namespace OpenRP.Framework.Features.Properties.Services
         void MovePlayerToDoor(Player player, PropertyDoor door);
 
         /// <summary>
-        /// Creates the text label above the door, replacing the one it had.
+        /// Puts the door's interaction point (its label, range, Y and /enter) where the door is now, replacing the one
+        /// it had. Called whenever the door or its property loads or changes.
         /// </summary>
-        void CreateDoorLabel(PropertyDoor door);
+        void SetDoorPoint(PropertyDoor door);
 
         /// <summary>
-        /// Removes the text label above the door.
+        /// Removes the door's interaction point and its label.
         /// </summary>
-        void DestroyDoorLabel(PropertyDoor door);
+        void RemoveDoorPoint(PropertyDoor door);
     }
 }

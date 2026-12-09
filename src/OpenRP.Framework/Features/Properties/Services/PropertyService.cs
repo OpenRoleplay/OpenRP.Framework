@@ -2,7 +2,8 @@ using OpenRP.Framework.Features.Properties.Components;
 using OpenRP.Framework.Features.VirtualWorlds.Services;
 using OpenRP.Framework.Shared.Chat.Enums;
 using OpenRP.Framework.Shared.Chat.Extensions;
-using OpenRP.OpenMp.Streamer;
+using OpenRP.Framework.Shared.InteractionPoints.Entities;
+using OpenRP.Framework.Shared.InteractionPoints.Services;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using System.Collections.Generic;
@@ -13,17 +14,18 @@ namespace OpenRP.Framework.Features.Properties.Services
     public class PropertyService : IPropertyService
     {
         private const int OutsideVirtualWorld = 0;
-        private const float LabelDrawDistance = 10.0f;
+        private const float DoorRange = 3.0f;
+        private const string DoorCommand = "/enter";
 
         private readonly IEntityManager _entityManager;
         private readonly IVirtualWorldManager _virtualWorldManager;
-        private readonly IStreamerService _streamerService;
+        private readonly IInteractionPointService _interactionPointService;
 
-        public PropertyService(IEntityManager entityManager, IVirtualWorldManager virtualWorldManager, IStreamerService streamerService)
+        public PropertyService(IEntityManager entityManager, IVirtualWorldManager virtualWorldManager, IInteractionPointService interactionPointService)
         {
             _entityManager = entityManager;
             _virtualWorldManager = virtualWorldManager;
-            _streamerService = streamerService;
+            _interactionPointService = interactionPointService;
         }
 
         public void UseNearbyDoor(Player player)
@@ -35,6 +37,11 @@ namespace OpenRP.Framework.Features.Properties.Services
                 return;
             }
 
+            UseDoor(player, door);
+        }
+
+        public void UseDoor(Player player, PropertyDoor door)
+        {
             PropertyDoor? destinationDoor = GetDestinationDoor(door);
             if (destinationDoor == null)
             {
@@ -63,7 +70,7 @@ namespace OpenRP.Framework.Features.Properties.Services
 
         public PropertyDoor? GetNearbyDoor(Player player)
         {
-            return GetDoors().FirstOrDefault(door => IsPlayerAtDoor(player, door));
+            return _interactionPointService.GetNearest<PropertyDoor>(player);
         }
 
         public PropertyDoor? GetDoor(ulong doorId)
@@ -85,24 +92,22 @@ namespace OpenRP.Framework.Features.Properties.Services
             player.Angle = door.GetAngle();
         }
 
-        public void CreateDoorLabel(PropertyDoor door)
+        public void SetDoorPoint(PropertyDoor door)
         {
-            DestroyDoorLabel(door);
-            _streamerService.CreateDynamicTextLabel(
-                door.GetLabelText(),
-                Color.White,
-                door.GetPosition(),
-                LabelDrawDistance,
-                virtualWorld: GetDoorVirtualWorld(door),
-                interior: door.GetInterior(), parent: door.Entity);
+            _interactionPointService.SetPoint(door.Entity, new InteractionPointOptions
+            {
+                Position = door.GetPosition(),
+                Interior = door.GetInterior(),
+                VirtualWorld = GetDoorVirtualWorld(door),
+                Range = DoorRange,
+                Prompt = door.GetLabelText(),
+                CommandHint = DoorCommand,
+            });
         }
 
-        public void DestroyDoorLabel(PropertyDoor door)
+        public void RemoveDoorPoint(PropertyDoor door)
         {
-            foreach (DynamicTextLabel label in door.GetComponentsInChildren<DynamicTextLabel>().ToList())
-            {
-                label.DestroyEntity();
-            }
+            _interactionPointService.RemovePoint(door.Entity);
         }
 
         /// <summary>
@@ -111,16 +116,6 @@ namespace OpenRP.Framework.Features.Properties.Services
         private IEnumerable<PropertyDoor> GetDoors()
         {
             return _entityManager.GetComponents<PropertyDoor>().Where(door => !door.IsDeleted());
-        }
-
-        /// <summary>
-        /// Doors are the same position in every interior and virtual world, so the player must also be in the door's.
-        /// </summary>
-        private bool IsPlayerAtDoor(Player player, PropertyDoor door)
-        {
-            return door.IsPlayerNearby(player)
-                && player.Interior == door.GetInterior()
-                && player.VirtualWorld == GetDoorVirtualWorld(door);
         }
     }
 }

@@ -36,7 +36,7 @@ namespace OpenRP.Framework.Features.Properties.Services
 
         protected override void OnComponentLoaded(PropertyDoor component)
         {
-            _propertyService.CreateDoorLabel(component);
+            _propertyService.SetDoorPoint(component);
         }
     }
 }

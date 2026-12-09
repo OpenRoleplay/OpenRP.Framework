@@ -36,7 +36,7 @@ namespace OpenRP.Framework.Features.Properties.Services
         {
             foreach (PropertyDoor door in component.GetDoors())
             {
-                _propertyService.CreateDoorLabel(door);
+                _propertyService.SetDoorPoint(door);
             }
         }
     }

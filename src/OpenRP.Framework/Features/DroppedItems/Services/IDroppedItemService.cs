@@ -1,3 +1,4 @@
+using OpenRP.Framework.Features.DroppedItems.Components;
 using OpenRP.Framework.Features.Inventories.Components;
 using OpenRP.Framework.Features.Items.Components;
 using SampSharp.Entities.SAMP;
@@ -23,8 +24,13 @@ namespace OpenRP.Framework.Features.DroppedItems.Services
         bool DropNewItem(Player player, Item item, uint? weightPerItemInGrams);
 
         /// <summary>
-        /// Picks up the dropped item the player is standing next to, if it fits in their inventory.
+        /// Picks up the nearest dropped item the player is standing next to, if it fits in their inventory.
         /// </summary>
         Task PickupNearbyItem(Player player);
+
+        /// <summary>
+        /// Picks up this dropped item, if it fits in the player's inventory and nobody took it first.
+        /// </summary>
+        Task PickupItem(Player player, DroppedItem droppedItem);
     }
 }

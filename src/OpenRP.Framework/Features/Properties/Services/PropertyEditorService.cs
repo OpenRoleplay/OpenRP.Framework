@@ -123,7 +123,7 @@ namespace OpenRP.Framework.Features.Properties.Services
         public void SetDoorInsideProperty(PropertyDoor door, Property? insideProperty)
         {
             door.SetInsidePropertyId(insideProperty?.GetId());
-            _propertyService.CreateDoorLabel(door);
+            _propertyService.SetDoorPoint(door);
         }
 
         public string? RenameDoor(PropertyDoor door, string name)
@@ -135,7 +135,7 @@ namespace OpenRP.Framework.Features.Properties.Services
             }
 
             door.SetName(name.Trim());
-            _propertyService.CreateDoorLabel(door);
+            _propertyService.SetDoorPoint(door);
             return null;
         }
 
@@ -145,7 +145,7 @@ namespace OpenRP.Framework.Features.Properties.Services
             door.SetAngle(player.Angle);
             door.SetInterior(player.Interior);
             door.SetInsidePropertyId(GetInsidePropertyIdForPlayer(door.GetProperty(), player));
-            _propertyService.CreateDoorLabel(door);
+            _propertyService.SetDoorPoint(door);
         }
 
         public string? LinkDoors(PropertyDoor door, PropertyDoor otherDoor)
@@ -179,7 +179,7 @@ namespace OpenRP.Framework.Features.Properties.Services
 
         public void DeleteDoor(PropertyDoor door)
         {
-            _propertyService.DestroyDoorLabel(door);
+            _propertyService.RemoveDoorPoint(door);
             RemoveLinksTo(door);
             door.ProcessDeletion();
         }
@@ -262,7 +262,7 @@ namespace OpenRP.Framework.Features.Properties.Services
         {
             foreach (PropertyDoor door in property.GetDoors())
             {
-                _propertyService.CreateDoorLabel(door);
+                _propertyService.SetDoorPoint(door);
             }
         }
 
