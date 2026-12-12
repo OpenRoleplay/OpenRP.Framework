@@ -51,6 +51,54 @@ namespace OpenRP.Framework.Features.Banking.Services
             return "The payment couldn't be taken. Your cash was handed back.";
         }
 
+        public async Task<string?> PayOutCashAsync(Player player, ulong fromAccountId, decimal amount, string description)
+        {
+            BankAccountModel? payer = _bankAccountService.GetAccount(fromAccountId);
+            string? error = GetPayOutError(player, payer, amount);
+            if (error != null)
+                return error;
+
+            Character character = player.GetPlayerCurrentlyPlayingAsCharacter();
+            string shortDescription = Shorten(description);
+            if (!_database.UseInTransaction(db => BankLedger.Debit(db, payer!.Id, amount, minimumBalanceAfter: 0,
+                    new BankLedgerEntry(BankTransactionType.Purchase, character.GetId(), Description: shortDescription))))
+                return "There isn't enough money in the paying account.";
+
+            CurrencyChangeResult giveResult = await _currencyService.GiveCharacterCurrency(character, payer!.CurrencyId, amount);
+            if (giveResult == CurrencyChangeResult.Success)
+                return null;
+
+            RefundPurchase(payer, amount, character.GetId(), shortDescription);
+            return GetCashError(giveResult, payer.CurrencyId, isTaking: false);
+        }
+
+        private static string? GetPayOutError(Player player, BankAccountModel? payer, decimal amount)
+        {
+            if (!player.IsComponentAlive || !player.IsPlayerPlayingAsCharacter())
+                return "You need to be playing a character.";
+            if (payer == null || payer.ClosedAt != null)
+                return "The paying account is closed.";
+            return GetPaymentAmountError(amount);
+        }
+
+        /// <summary>
+        /// The cash didn't fit, so the money goes back into the account and nothing is lost.
+        /// </summary>
+        private void RefundPurchase(BankAccountModel payer, decimal amount, ulong characterId, string description)
+        {
+            try
+            {
+                if (_database.UseInTransaction(db => BankLedger.Credit(db, payer.Id, amount, new BankLedgerEntry(BankTransactionType.PurchaseRefund, characterId, Description: description))))
+                    return;
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Refunding a purchase of {Amount} to bank account {Oban} failed.", amount, payer.Oban);
+                return;
+            }
+            _logger.LogError("A purchase of {Amount} from bank account {Oban} couldn't be paid out or put back. Refund it by hand.", amount, payer.Oban);
+        }
+
         private string? GetCardPaymentError(Player player, BankCardDetails? card, BankAccountModel? receiver, decimal amount)
         {
             if (card == null)

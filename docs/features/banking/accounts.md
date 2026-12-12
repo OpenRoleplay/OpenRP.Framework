@@ -17,11 +17,12 @@ An account belongs to one owner, holds money in its bank's local currency, and i
 |---|---|---|---|
 | Character | owner, access list | owner, full-access list | owner |
 | Faction | the leader and members with `faction.bank`, access list | the same | the faction leader |
-| Property | access list | full-access list | admins only |
+| Property | the owner, or the owning faction's leader and members with `faction.properties`; access list | the owner, or the owning faction's leader and members with `faction.properties`; full-access list | the owner, or the owning faction's leader |
 | Bank (its own account) | the running faction's leader and members with `faction.bank` | the same | admins only |
 
 - **Access** is given by the owner at a teller, by full character name, as view only or full use.
-- **Opening:** for yourself, or for a faction you have `faction.bank` in. Admins open property accounts in `/editbanks`.
+- **Opening:** for yourself, for a faction you have `faction.bank` in, or for a property you run (see [Properties](../properties.md)). Admins can also open property accounts in `/editbanks`.
+- **A property's owner is worked out each time,** not stored on the account. **Why:** when a property changes hands, the new owner takes over its accounts at once and the old owner loses them.
 
 ## Money rules
 

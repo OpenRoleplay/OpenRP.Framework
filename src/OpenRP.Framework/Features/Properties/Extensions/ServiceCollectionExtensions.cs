@@ -14,7 +14,8 @@ namespace OpenRP.Framework.Features.Properties.Extensions
                 .AddSingleton<IPropertyDoorManager, PropertyDoorManager>()
                 .AddSingleton<IPropertyEditorService, PropertyEditorService>()
                 .AddSingleton<IPropertyDefaultDataExporter, PropertyDefaultDataExporter>()
-                .AddSingleton<IPropertyDialogService, PropertyDialogService>();
+                .AddSingleton<IPropertyOwnershipService, PropertyOwnershipService>()
+                .AddTransient<IPropertyDialogService, PropertyDialogService>(); // Transient because it uses ICharacterService, which uses a database context.
         }
     }
 }

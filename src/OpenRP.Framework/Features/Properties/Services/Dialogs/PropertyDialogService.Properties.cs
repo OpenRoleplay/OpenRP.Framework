@@ -5,7 +5,8 @@ using OpenRP.Framework.Shared.Dialogs;
 using OpenRP.Framework.Shared.Dialogs.Enums;
 using SampSharp.Entities.SAMP;
 using System;
-using System.Collections.Generic;
+using System.Collections.Generic;
+
 using OpenRP.Framework.Shared.Dialogs.Extensions;
 
 namespace OpenRP.Framework.Features.Properties.Services.Dialogs
@@ -54,6 +55,7 @@ namespace OpenRP.Framework.Features.Properties.Services.Dialogs
             actionsDialog.SetTitle(TitleType.Children, PropertiesTitle, property.GetName());
             int renameRow = actionsDialog.AddRow("Rename");
             int jurisdictionRow = actionsDialog.AddRow($"Jurisdiction: {ChatColor.Highlight}{GetJurisdictionName(property)}");
+            int ownerRow = actionsDialog.AddRow($"Owner: {ChatColor.Highlight}{_propertyOwnershipService.GetOwnerName(property)}");
             string? branchOf = _bankService.GetBankOfBranch(property.GetId())?.Name;
             int? branchRow = AddRowIf(actionsDialog, branchOf != null, $"Branch of {ChatColor.Highlight}{branchOf}{ChatColor.LightGray} (set in /editbanks)");
             int addDoorRow = actionsDialog.AddRow("Add a door here");
@@ -74,6 +76,8 @@ namespace OpenRP.Framework.Features.Properties.Services.Dialogs
                     OpenRenameProperty(player, property, reopenActions);
                 else if (response.ItemIndex == jurisdictionRow)
                     OpenSetPropertyJurisdiction(player, property, reopenActions);
+                else if (response.ItemIndex == ownerRow)
+                    OpenSetPropertyOwner(player, property, reopenActions);
                 else if (response.ItemIndex == branchRow)
                     reopenActions();
                 else if (response.ItemIndex == addDoorRow)

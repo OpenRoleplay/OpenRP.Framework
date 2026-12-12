@@ -11,6 +11,7 @@ using OpenRP.Framework.Features.Factions.Entities;
 using OpenRP.Framework.Features.Factions.Services;
 using OpenRP.Framework.Features.Jurisdictions.Components;
 using OpenRP.Framework.Features.Jurisdictions.Services;
+using OpenRP.Framework.Features.Properties.Components;
 using OpenRP.Framework.Features.Properties.Services;
 using System;
 using System.Collections.Generic;
@@ -28,11 +29,14 @@ namespace OpenRP.Framework.Features.Banking.Services
         private readonly IFactionMembershipService _factionMembershipService;
         private readonly IJurisdictionService _jurisdictionService;
         private readonly IPropertyEditorService _propertyEditorService;
+        private readonly IPropertyOwnershipService _propertyOwnershipService;
         private readonly ILogger<BankAccountService> _logger;
 
         public BankAccountService(IBankingDatabase database, IBankService bankService, IFactionService factionService, IFactionMembershipService factionMembershipService,
-            IJurisdictionService jurisdictionService, IPropertyEditorService propertyEditorService, ILogger<BankAccountService> logger)
+            IJurisdictionService jurisdictionService, IPropertyEditorService propertyEditorService, IPropertyOwnershipService propertyOwnershipService,
+            ILogger<BankAccountService> logger)
         {
+            _propertyOwnershipService = propertyOwnershipService;
             _database = database;
             _bankService = bankService;
             _factionService = factionService;
@@ -45,6 +49,14 @@ namespace OpenRP.Framework.Features.Banking.Services
         public BankAccountModel? GetAccount(ulong accountId)
         {
             return _database.Use(db => db.BankAccounts.AsNoTracking().FirstOrDefault(account => account.Id == accountId));
+        }
+
+        public List<BankAccountModel> GetOpenAccountsOf(BankAccountOwnerType ownerType, ulong ownerId, ulong currencyId)
+        {
+            return _database.Use(db => db.BankAccounts.AsNoTracking()
+                .Where(account => account.OwnerType == ownerType && account.OwnerId == ownerId && account.CurrencyId == currencyId && account.ClosedAt == null)
+                .OrderBy(account => account.Id)
+                .ToList());
         }
 
         public BankAccountModel? GetAccountByOban(string oban)
@@ -70,11 +82,13 @@ namespace OpenRP.Framework.Features.Banking.Services
             List<ulong> factionIds = _factionMembershipService.GetMemberships(character).Select(membership => membership.GetFactionId()).ToList();
             BankModel? bank = _bankService.GetBank(bankId);
             bool runsBank = bank?.RunByFactionId != null && factionIds.Contains(bank.RunByFactionId.Value);
+            List<ulong> propertyIds = GetPropertyIdsOwnedByCharacterOrFactions(characterId, factionIds);
 
             List<BankAccountModel> candidates = _database.Use(db => db.BankAccounts.AsNoTracking()
                 .Where(account => account.BankId == bankId && account.ClosedAt == null)
                 .Where(account => (account.OwnerType == BankAccountOwnerType.Character && account.OwnerId == characterId)
                     || (account.OwnerType == BankAccountOwnerType.Faction && factionIds.Contains(account.OwnerId))
+                    || (account.OwnerType == BankAccountOwnerType.Property && propertyIds.Contains(account.OwnerId))
                     || (account.OwnerType == BankAccountOwnerType.Bank && runsBank)
                     || db.BankAccountAccess.Any(access => access.BankAccountId == account.Id && access.CharacterId == characterId))
                 .OrderBy(account => account.Name)
@@ -101,6 +115,11 @@ namespace OpenRP.Framework.Features.Banking.Services
                 .OfType<Faction>()
                 .Where(faction => _factionMembershipService.HasFactionPermission(character, faction, FactionPermissions.Bank))
                 .ToList();
+        }
+
+        public List<Property> GetPropertiesToBankFor(Character character)
+        {
+            return _propertyOwnershipService.GetPropertiesManagedBy(character);
         }
 
         public (BankAccountModel? Account, string? Error) OpenAccount(Character? opener, BankModel bank, BankAccountOwnerType ownerType, ulong ownerId, string name)
@@ -223,27 +242,57 @@ namespace OpenRP.Framework.Features.Banking.Services
                 case BankAccountOwnerType.Character:
                     return account.OwnerId == character.GetId() ? BankAccessLevel.Manage : BankAccessLevel.None;
                 case BankAccountOwnerType.Faction:
-                    return GetFactionAccessLevel(character, _factionService.GetFaction(account.OwnerId), canManage: true);
+                    return GetFactionAccessLevel(character, _factionService.GetFaction(account.OwnerId), FactionPermissions.Bank, canManage: true);
+                case BankAccountOwnerType.Property:
+                    return GetPropertyAccessLevel(character, account.OwnerId);
                 case BankAccountOwnerType.Bank:
                     ulong? runByFactionId = _bankService.GetBank(account.OwnerId)?.RunByFactionId;
-                    return runByFactionId.HasValue ? GetFactionAccessLevel(character, _factionService.GetFaction(runByFactionId.Value), canManage: false) : BankAccessLevel.None;
+                    return runByFactionId.HasValue ? GetFactionAccessLevel(character, _factionService.GetFaction(runByFactionId.Value), FactionPermissions.Bank, canManage: false) : BankAccessLevel.None;
                 default:
-                    // Properties have no owners yet, so only their access list counts.
                     return BankAccessLevel.None;
             }
         }
 
         /// <summary>
-        /// The leader manages a faction's account; members with faction.bank use it. A bank's house account is never
+        /// A broad first cut for the account query: properties the character or one of their factions owns. Whether a
+        /// faction member may really use the account is decided afterwards by <see cref="GetAccessLevel"/>.
+        /// </summary>
+        private List<ulong> GetPropertyIdsOwnedByCharacterOrFactions(ulong characterId, List<ulong> factionIds)
+        {
+            return _propertyEditorService.GetProperties()
+                .Where(property => property.GetOwnerCharacterId() == characterId
+                    || (property.GetOwnerFactionId() is ulong ownerFactionId && factionIds.Contains(ownerFactionId)))
+                .Select(property => property.GetId())
+                .ToList();
+        }
+
+        /// <summary>
+        /// The owner manages a property's account. For a faction-owned property, it works like a faction account but
+        /// with faction.properties. Worked out each time, so a new owner takes over the account at once.
+        /// </summary>
+        private BankAccessLevel GetPropertyAccessLevel(Character character, ulong propertyId)
+        {
+            Property? property = _propertyEditorService.GetProperty(propertyId);
+            if (property == null)
+                return BankAccessLevel.None;
+            if (property.GetOwnerCharacterId() == character.GetId())
+                return BankAccessLevel.Manage;
+
+            ulong? ownerFactionId = property.GetOwnerFactionId();
+            return ownerFactionId.HasValue ? GetFactionAccessLevel(character, _factionService.GetFaction(ownerFactionId.Value), FactionPermissions.Properties, canManage: true) : BankAccessLevel.None;
+        }
+
+        /// <summary>
+        /// The leader manages a faction's account; members with the permission use it. A bank's house account is never
         /// managed by players.
         /// </summary>
-        private BankAccessLevel GetFactionAccessLevel(Character character, Faction? faction, bool canManage)
+        private BankAccessLevel GetFactionAccessLevel(Character character, Faction? faction, string usePermission, bool canManage)
         {
             if (faction == null)
                 return BankAccessLevel.None;
             if (_factionMembershipService.IsLeader(character, faction))
                 return canManage ? BankAccessLevel.Manage : BankAccessLevel.Full;
-            return _factionMembershipService.HasFactionPermission(character, faction, FactionPermissions.Bank) ? BankAccessLevel.Full : BankAccessLevel.None;
+            return _factionMembershipService.HasFactionPermission(character, faction, usePermission) ? BankAccessLevel.Full : BankAccessLevel.None;
         }
 
         private BankAccessLevel GetListedAccessLevel(ulong characterId, ulong accountId)
@@ -260,7 +309,8 @@ namespace OpenRP.Framework.Features.Banking.Services
             {
                 BankAccountOwnerType.Character => ownerId == opener.GetId() ? null : "You can only open an account for yourself.",
                 BankAccountOwnerType.Faction => GetFactionsToBankFor(opener).Any(faction => faction.GetId() == ownerId) ? null : "You can't open accounts for that faction.",
-                _ => "Only admins open accounts for properties."
+                BankAccountOwnerType.Property => GetPropertiesToBankFor(opener).Any(property => property.GetId() == ownerId) ? null : "You can't open accounts for that property.",
+                _ => "Only the bank opens its own accounts."
             };
         }
 

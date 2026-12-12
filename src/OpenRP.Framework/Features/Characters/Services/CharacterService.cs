@@ -50,6 +50,45 @@ namespace OpenRP.Framework.Features.Characters.Services
                 .ToDictionary(character => character.Id, character => $"{character.FirstName} {character.LastName}");
         }
 
+        public (ulong? CharacterId, string? Error) FindCharacterId(string idOrFullName)
+        {
+            string text = idOrFullName.Trim();
+            if (!ulong.TryParse(text, out ulong characterId))
+            {
+                return FindCharacterIdByName(text);
+            }
+
+            if (!_dataContext.Characters.AsNoTracking().Any(character => character.Id == characterId))
+            {
+                return (null, $"There's no character with the id {characterId}.");
+            }
+            return (characterId, null);
+        }
+
+        private (ulong? CharacterId, string? Error) FindCharacterIdByName(string name)
+        {
+            string[] parts = name.Replace('_', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2)
+            {
+                return (null, "Enter the full name, first and last, for example John Smith, or a character id.");
+            }
+
+            string firstName = parts[0];
+            string lastName = parts[^1];
+            List<ulong> characterIds = _dataContext.Characters.AsNoTracking()
+                .Where(character => character.FirstName == firstName && character.LastName == lastName)
+                .Select(character => character.Id)
+                .Take(2)
+                .ToList();
+
+            return characterIds.Count switch
+            {
+                0 => (null, $"Nobody is called {firstName} {lastName}."),
+                1 => (characterIds[0], null),
+                _ => (null, $"Several people are called {firstName} {lastName}. Enter the character id instead.")
+            };
+        }
+
         /// <summary>
         /// Saves a new character for the account. BaseDataContext gives every new character an inventory.
         /// </summary>

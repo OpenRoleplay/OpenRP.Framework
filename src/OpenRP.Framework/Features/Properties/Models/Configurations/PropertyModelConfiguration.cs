@@ -13,6 +13,17 @@ namespace OpenRP.Framework.Features.Properties.Models.Configurations
                    .WithMany()
                    .HasForeignKey(property => property.JurisdictionId)
                    .OnDelete(DeleteBehavior.SetNull);
+
+            // Deleting the owning character or faction leaves the property without an owner.
+            builder.HasOne(property => property.OwnerCharacter)
+                   .WithMany()
+                   .HasForeignKey(property => property.OwnerCharacterId)
+                   .OnDelete(DeleteBehavior.SetNull);
+
+            builder.HasOne(property => property.OwnerFaction)
+                   .WithMany()
+                   .HasForeignKey(property => property.OwnerFactionId)
+                   .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

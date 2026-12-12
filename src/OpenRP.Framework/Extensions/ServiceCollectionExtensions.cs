@@ -15,6 +15,7 @@ using OpenRP.Framework.Features.Skills.Extensions;
 using OpenRP.Framework.Features.Harvestables.Extensions;
 using OpenRP.Framework.Features.DebugSettingsFeature.Extensions;
 using OpenRP.Framework.Features.Fishing.Extensions;
+using OpenRP.Framework.Features.FishMarkets.Extensions;
 using OpenRP.Framework.Features.FlyMode.Extensions;
 using OpenRP.Framework.Features.Inventories.Extensions;
 using OpenRP.Framework.Features.Items.Extensions;
@@ -61,6 +62,7 @@ namespace OpenRP.Framework.Extensions
                 .AddChat()
                 .AddPermissions()
                 .AddFishing()
+                .AddFishMarkets()
                 .AddVehicles()
                 .AddMainMenu()
                 .AddItems()

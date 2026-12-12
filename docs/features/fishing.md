@@ -12,6 +12,8 @@ Catch fish with a rod anywhere near water, or fit a Reefer with a net and trawl 
 | `/netstorage` | Default | Open the net's storage, on or next to the Reefer |
 | `/trawl` | Default | Lower the net while driving a fitted Reefer, or raise it early |
 
+**Selling:** fish are sold per gram at a [fish market](fish-markets.md) with `/sellfish`, from your inventory or straight from your Reefer's net.
+
 **Gear:** a Fishing Rod (item 52) and Fishing Bait (53) for `/fish`, a Fishing Net (54) for `/fitnet`. Until shops exist, an admin hands these out with [`/giveitem`](admins.md):
 
 | Gear | Command |
@@ -54,7 +56,7 @@ Every bite lands something. Your fishing level, up to the [maximum of 100](skill
 
 ## Reefer net
 
-Fitting a net needs a saved Reefer that you own or hold the key to. It gives the Reefer a storage of 500 kg that only accepts fish. Use `/netstorage` to move fish to your inventory, or to put your own fish in. Fish too heavy to carry stay in the storage. Deleting the Reefer deletes its net, its storage and the fish in it.
+Fitting a net needs a saved Reefer that you own or hold the key to. It gives the Reefer a storage of 500 kg that only accepts fish. Use `/netstorage` to move fish to your inventory, or to put your own fish in. Fish too heavy to carry stay in the storage; sell them from the net at a fish market with the Reefer next to you. Deleting the Reefer deletes its net, its storage and the fish in it.
 
 **Trawling:**
 
@@ -78,11 +80,11 @@ The driver's fishing level decides the result, and the driver gets the experienc
 
 ## Known limitations
 
-- **No shops yet.** Fish and treasures can't be sold, and rods, bait and nets can't be bought.
+- **Only fish can be sold,** at a [fish market](fish-markets.md). Treasures can't be sold, and rods, bait and nets can't be bought.
 - **"Use" wears out a rod.** Choosing Use on a rod in the inventory costs one use, like any item with a use limit.
 - **Fish lost at sea.** A catch that doesn't fit lands below you, which from a boat is the sea floor.
 - **Long catches.** `/netstorage` lists the first 50 fish, because a dialog holds a limited amount of text.
-- **Net-only fish are stuck in the net.** They weigh 25 kg or more, and a character carries 10 kg, so they can't be taken out. A net with fish in it can't be removed with `/removenet`, so such a net stays on the Reefer until the vehicle is deleted.
+- **Net-only fish can't be carried.** They weigh 25 kg or more, and a character carries 10 kg, so they can't be taken out of the net. Sell them straight from the net at a [fish market](fish-markets.md); a net with fish in it can't be removed with `/removenet` until then.
 
 ## Deep dive
 

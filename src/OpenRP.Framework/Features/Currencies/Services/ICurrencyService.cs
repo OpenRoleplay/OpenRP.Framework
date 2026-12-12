@@ -37,6 +37,12 @@ namespace OpenRP.Framework.Features.Currencies.Services
         decimal GetCharacterCurrencyAmount(Character character, ulong currencyId);
 
         /// <summary>
+        /// The largest amount up to this one that the currency's bills and coins can pay exactly, for prices worked out
+        /// by weight or rate that must be rounded down before paying them in cash.
+        /// </summary>
+        decimal GetLargestPayableAmount(ulong currencyId, decimal upToAmount);
+
+        /// <summary>
         /// Puts this amount into the character's wallet, in as few bills as possible.
         /// </summary>
         Task<CurrencyChangeResult> GiveCharacterCurrency(Character character, ulong currencyId, decimal amount);

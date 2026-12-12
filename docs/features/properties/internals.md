@@ -16,8 +16,9 @@ A door is a child entity of its property. Its [interaction point](../../shared/i
 | Service | Does |
 |---|---|
 | `IPropertyService` | Using doors (`UseNearbyDoor`, `UseDoor`), finding doors (`GetNearbyDoor` is the nearest door's point), `SetDoorPoint`/`RemoveDoorPoint`, `MovePlayerToDoor` |
-| `IPropertyEditorService` | Creating, renaming, moving, linking and deleting. Returns an error message, or null |
-| `IPropertyDialogService` | The editor menus, in `PropertyDialogService.Properties.cs` and `.Doors.cs` |
+| `IPropertyEditorService` | Creating, renaming, moving, linking and deleting, and setting the owner. Returns an error message, or null |
+| `IPropertyOwnershipService` | `IsPlayerPropertyManager` (the owner, or a member of the owning faction with `faction.properties`) and `GetOwnerName` |
+| `IPropertyDialogService` | The editor menus, in `PropertyDialogService.Properties.cs`, `.Owners.cs` and `.Doors.cs`. Transient, because it looks up characters in the database |
 | `IPropertyManager`, `IPropertyDoorManager` | [BaseManager](../../persistence/base-manager.md) persistence, with `CreateAndLoad` |
 | `IPropertyDefaultDataExporter` | The [default data export](default-data.md) |
 

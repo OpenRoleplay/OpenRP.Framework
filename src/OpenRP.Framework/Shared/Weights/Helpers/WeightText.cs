@@ -1,8 +1,11 @@
 using System.Globalization;
 
-namespace OpenRP.Framework.Features.Fishing.Helpers
+namespace OpenRP.Framework.Shared.Weights.Helpers
 {
-    public static class FishWeightText
+    /// <summary>
+    /// Weights in grams written the way players read them. Shared by fishing and fish markets.
+    /// </summary>
+    public static class WeightText
     {
         private const uint GramsPerKilogram = 1000;
 

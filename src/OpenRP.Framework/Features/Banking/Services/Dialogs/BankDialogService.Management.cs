@@ -7,6 +7,7 @@ using OpenRP.Framework.Features.Characters.Components;
 using OpenRP.Framework.Features.Factions.Components;
 using OpenRP.Framework.Features.Jurisdictions.Components;
 using OpenRP.Framework.Features.Players.Extensions;
+using OpenRP.Framework.Features.Properties.Components;
 using OpenRP.Framework.Shared;
 using OpenRP.Framework.Shared.Dialogs;
 using OpenRP.Framework.Shared.Dialogs.Enums;
@@ -23,7 +24,8 @@ namespace OpenRP.Framework.Features.Banking.Services.Dialogs
         private const string DefaultAccountName = "Checking";
 
         /// <summary>
-        /// For whom (yourself, or a faction you bank for), then the name, then a confirmation with the currency and fee.
+        /// For whom (yourself, a faction you bank for, or a property you run), then the name, then a confirmation with the
+        /// currency and fee.
         /// </summary>
         private void OpenOpenAccount(Player player, ServerActor teller, Action onBack)
         {
@@ -33,7 +35,8 @@ namespace OpenRP.Framework.Features.Banking.Services.Dialogs
             }
             Character character = player.GetPlayerCurrentlyPlayingAsCharacter();
             List<Faction> factions = _bankAccountService.GetFactionsToBankFor(character);
-            if (factions.Count == 0)
+            List<Property> properties = _bankAccountService.GetPropertiesToBankFor(character);
+            if (factions.Count == 0 && properties.Count == 0)
             {
                 OpenAccountName(player, teller, BankAccountOwnerType.Character, character.GetId(), "yourself", onBack);
                 return;
@@ -47,6 +50,11 @@ namespace OpenRP.Framework.Features.Banking.Services.Dialogs
             {
                 factionsByRow[ownerDialog.AddRow(faction.GetName())] = faction;
             }
+            Dictionary<int, Property> propertiesByRow = new Dictionary<int, Property>();
+            foreach (Property property in properties)
+            {
+                propertiesByRow[ownerDialog.AddRow($"Property: {property.GetName()}")] = property;
+            }
 
             _dialogService.ShowIgnoringDisconnect(player, ownerDialog, response =>
             {
@@ -57,6 +65,8 @@ namespace OpenRP.Framework.Features.Banking.Services.Dialogs
                     OpenAccountName(player, teller, BankAccountOwnerType.Character, character.GetId(), "yourself", reopenOwner);
                 else if (factionsByRow.TryGetValue(response.ItemIndex, out Faction? faction))
                     OpenAccountName(player, teller, BankAccountOwnerType.Faction, faction.GetId(), faction.GetName(), reopenOwner);
+                else if (propertiesByRow.TryGetValue(response.ItemIndex, out Property? property))
+                    OpenAccountName(player, teller, BankAccountOwnerType.Property, property.GetId(), $"the property {property.GetName()}", reopenOwner);
             });
         }
 

@@ -1,5 +1,7 @@
 using OpenRP.Framework.Features.Jurisdictions.Services;
 using OpenRP.Framework.Features.Banking.Services;
+using OpenRP.Framework.Features.Characters.Services;
+using OpenRP.Framework.Features.Factions.Services.Dialogs;
 using OpenRP.Framework.Features.Jurisdictions.Services.Dialogs;
 using OpenRP.Framework.Features.Properties.Components;
 using OpenRP.Framework.Shared;
@@ -7,13 +9,15 @@ using OpenRP.Framework.Shared.Dialogs;
 using OpenRP.Framework.Shared.Dialogs.Enums;
 using OpenRP.Framework.Shared.Dialogs.Helpers;
 using SampSharp.Entities.SAMP;
-using System;
+using System;
+
 using OpenRP.Framework.Shared.Dialogs.Extensions;
 
 namespace OpenRP.Framework.Features.Properties.Services.Dialogs
 {
     /// <summary>
-    /// The /editproperties menus. One file per flow: the properties and the doors.
+    /// The /editproperties menus. One file per flow: the properties, their owners and the doors. Transient, because
+    /// ICharacterService and IFactionDialogService hold a database context.
     /// </summary>
     public partial class PropertyDialogService : IPropertyDialogService
     {
@@ -25,10 +29,17 @@ namespace OpenRP.Framework.Features.Properties.Services.Dialogs
         private readonly IJurisdictionService _jurisdictionService;
         private readonly IJurisdictionDialogService _jurisdictionDialogService;
         private readonly IBankService _bankService;
+        private readonly IPropertyOwnershipService _propertyOwnershipService;
+        private readonly IFactionDialogService _factionDialogService;
+        private readonly ICharacterService _characterService;
 
         public PropertyDialogService(IDialogService dialogService, IPropertyService propertyService, IPropertyEditorService propertyEditorService,
-            IJurisdictionService jurisdictionService, IJurisdictionDialogService jurisdictionDialogService, IBankService bankService)
+            IJurisdictionService jurisdictionService, IJurisdictionDialogService jurisdictionDialogService, IBankService bankService,
+            IPropertyOwnershipService propertyOwnershipService, IFactionDialogService factionDialogService, ICharacterService characterService)
         {
+            _propertyOwnershipService = propertyOwnershipService;
+            _factionDialogService = factionDialogService;
+            _characterService = characterService;
             _bankService = bankService;
             _dialogService = dialogService;
             _propertyService = propertyService;
