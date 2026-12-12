@@ -263,18 +263,6 @@ namespace OpenRP.Framework.Features.FishMarkets.Services
             return await SellFishThatFitAsync(player, market!, source, storage, fishToSell, CountFish(sourceFish));
         }
 
-        public string? TakeFishFromStorage(Player player, FishMarket market, InventoryItem fish)
-        {
-            Inventory? inventory = player.GetPlayerCurrentlyPlayingAsCharacter().GetInventory();
-            if (inventory == null || !IsFishIn(fish, GetStorage(market)))
-            {
-                return "That fish is no longer in the storage.";
-            }
-
-            string fishName = fish.GetName();
-            return fish.Transfer(inventory, 1) ? null : $"The {fishName} is too heavy for your inventory, so it stays in the storage.";
-        }
-
         public string? PutFishInStorage(Player player, FishMarket market, InventoryItem fish)
         {
             Inventory? storage = GetStorage(market);

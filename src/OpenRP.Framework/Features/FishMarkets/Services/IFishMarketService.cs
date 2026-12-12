@@ -98,9 +98,6 @@ namespace OpenRP.Framework.Features.FishMarkets.Services
         /// </summary>
         Task<(bool Sold, string Message)> SellNetFishAsync(Player player, FishSellPoint point, IReadOnlyList<InventoryItem> fish);
 
-        /// <summary>Moves one fish from the market's storage into the player's inventory.</summary>
-        string? TakeFishFromStorage(Player player, FishMarket market, InventoryItem fish);
-
         /// <summary>Moves one of the player's fish into the market's storage. Only fish go in.</summary>
         string? PutFishInStorage(Player player, FishMarket market, InventoryItem fish);
     }

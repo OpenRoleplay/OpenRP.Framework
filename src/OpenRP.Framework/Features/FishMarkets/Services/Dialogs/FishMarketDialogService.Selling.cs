@@ -21,7 +21,7 @@ namespace OpenRP.Framework.Features.FishMarkets.Services.Dialogs
     {
         public void OpenSellPoint(Player player, FishSellPoint point)
         {
-            FishMarket? market = GetMarketAtPoint(player, point);
+            FishMarket? market = GetMarketAtPointOrSendError(player, point);
             if (market == null)
             {
                 return;
@@ -50,7 +50,7 @@ namespace OpenRP.Framework.Features.FishMarkets.Services.Dialogs
 
             _dialogService.ShowIgnoringDisconnect(player, dialog, response =>
             {
-                if (response.Response != DialogResponse.LeftButton || GetMarketAtPoint(player, point) == null)
+                if (response.Response != DialogResponse.LeftButton || GetMarketAtPointOrSendError(player, point) == null)
                     return;
                 if (response.ItemIndex == sellAllRow)
                     _ = SellAndReportAsync(player, point, _fishMarketService.GetPlayerFish(player), fromNet: false);
@@ -95,9 +95,13 @@ namespace OpenRP.Framework.Features.FishMarkets.Services.Dialogs
             }
         }
 
+        /// <summary>
+        /// Fish only go in: taking them out would let a manager sell the same fish again and again, each time paid
+        /// from the owner's account. Trucks will empty the storage later.
+        /// </summary>
         private void OpenStorage(Player player, FishSellPoint point, FishMarket market)
         {
-            Inventory? storage = CanStillManage(player, point, market) ? _fishMarketService.GetStorage(market) : null;
+            Inventory? storage = CanStillManageOrSendError(player, point, market) ? _fishMarketService.GetStorage(market) : null;
             if (storage == null)
             {
                 return;
@@ -107,7 +111,7 @@ namespace OpenRP.Framework.Features.FishMarkets.Services.Dialogs
             dialog.SetTitle(TitleType.Children, _fishMarketService.GetMarketName(market), $"Fish storage ({GetStorageText(market)})");
             dialog.AddHeaders("Fish", "Weight");
             int putRow = dialog.AddRow($"{ChatColor.CornflowerBlue}Put a fish in", string.Empty);
-            Dictionary<int, InventoryItem> fishByRow = AddFishRows(dialog, storage.GetInventoryItems(), null);
+            AddFishRows(dialog, storage.GetInventoryItems(), null);
 
             _dialogService.ShowIgnoringDisconnect(player, dialog, response =>
             {
@@ -115,8 +119,8 @@ namespace OpenRP.Framework.Features.FishMarkets.Services.Dialogs
                     OpenSellPoint(player, point);
                 else if (response.ItemIndex == putRow)
                     OpenPutFish(player, point, market);
-                else if (fishByRow.TryGetValue(response.ItemIndex, out InventoryItem? fish))
-                    TakeFish(player, point, market, fish);
+                else if (CanStillManageOrSendError(player, point, market))
+                    OpenStorage(player, point, market);
             });
         }
 
@@ -137,7 +141,7 @@ namespace OpenRP.Framework.Features.FishMarkets.Services.Dialogs
 
             _dialogService.ShowIgnoringDisconnect(player, dialog, response =>
             {
-                if (response.Response == DialogResponse.LeftButton && fishByRow.TryGetValue(response.ItemIndex, out InventoryItem? fish) && CanStillManage(player, point, market))
+                if (response.Response == DialogResponse.LeftButton && fishByRow.TryGetValue(response.ItemIndex, out InventoryItem? fish) && CanStillManageOrSendError(player, point, market))
                 {
                     SendResult(player, _fishMarketService.PutFishInStorage(player, market, fish), "You put the fish in the storage.");
                 }
@@ -145,24 +149,15 @@ namespace OpenRP.Framework.Features.FishMarkets.Services.Dialogs
             });
         }
 
-        private void TakeFish(Player player, FishSellPoint point, FishMarket market, InventoryItem fish)
-        {
-            if (CanStillManage(player, point, market))
-            {
-                SendResult(player, _fishMarketService.TakeFishFromStorage(player, market, fish), "You took the fish from the storage.");
-            }
-            OpenStorage(player, point, market);
-        }
-
         private void OpenOwnerPayingAccount(Player player, FishSellPoint point, FishMarket market)
         {
-            if (CanStillManage(player, point, market))
+            if (CanStillManageOrSendError(player, point, market))
             {
                 OpenPayingAccountPicker(player, market, _fishMarketService.GetMarketName(market), () => OpenSellPoint(player, point));
             }
         }
 
-        private FishMarket? GetMarketAtPoint(Player player, FishSellPoint point)
+        private FishMarket? GetMarketAtPointOrSendError(Player player, FishSellPoint point)
         {
             FishMarket? market = point.IsComponentAlive ? point.GetMarket() : null;
             if (market == null || market.IsDeleted() || !_fishMarketService.IsPlayerAtSellPoint(player, point))
@@ -176,9 +171,9 @@ namespace OpenRP.Framework.Features.FishMarkets.Services.Dialogs
         /// <summary>
         /// While a dialog is open the player can walk off or lose the right to run the market.
         /// </summary>
-        private bool CanStillManage(Player player, FishSellPoint point, FishMarket market)
+        private bool CanStillManageOrSendError(Player player, FishSellPoint point, FishMarket market)
         {
-            if (GetMarketAtPoint(player, point) == null)
+            if (GetMarketAtPointOrSendError(player, point) == null)
             {
                 return false;
             }

@@ -59,16 +59,17 @@ namespace OpenRP.Framework.Features.Banking.Services
                 return error;
 
             Character character = player.GetPlayerCurrentlyPlayingAsCharacter();
+            ulong characterId = character.GetId(); // read now: the character may be gone after the await
             string shortDescription = Shorten(description);
             if (!_database.UseInTransaction(db => BankLedger.Debit(db, payer!.Id, amount, minimumBalanceAfter: 0,
-                    new BankLedgerEntry(BankTransactionType.Purchase, character.GetId(), Description: shortDescription))))
+                    new BankLedgerEntry(BankTransactionType.Purchase, characterId, Description: shortDescription))))
                 return "There isn't enough money in the paying account.";
 
             CurrencyChangeResult giveResult = await _currencyService.GiveCharacterCurrency(character, payer!.CurrencyId, amount);
             if (giveResult == CurrencyChangeResult.Success)
                 return null;
 
-            RefundPurchase(payer, amount, character.GetId(), shortDescription);
+            RefundPurchase(payer, amount, characterId, shortDescription);
             return GetCashError(giveResult, payer.CurrencyId, isTaking: false);
         }
 

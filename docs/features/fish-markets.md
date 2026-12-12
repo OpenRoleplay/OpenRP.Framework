@@ -1,6 +1,6 @@
 # FishMarkets
 
-A property that buys fish. Players sell their catch at its sell points for cash, paid from the owner's bank account, and the fish go into the market's 500 kg storage, which its owner can take fish from.
+A property that buys fish. Players sell their catch at its sell points for cash, paid from the owner's bank account, and the fish go into the market's 500 kg storage. Nobody can take them out yet: trucks will empty it later.
 
 ## How to use it
 
@@ -27,7 +27,8 @@ A property that buys fish. Players sell their catch at its sell points for cash,
 3. **The currency** is the property's [jurisdiction's](jurisdictions.md), or a parent's. **Why not a setting:** one source of truth; a property moved to another jurisdiction pays in that currency.
 4. **Who pays:** a faction owner (a government too) pays from one of its own accounts; otherwise the property pays from its own. The owner picks which account. A picked account that's closed, in another currency or no longer the owner's stops paying until a new one is picked.
 5. **Managers** are the property's owner, members of the owning faction whose rank has `faction.properties`, and admins who can use `/editfishmarkets`. At a sell point they also see:
-   - **Fish storage:** take a fish out, or put one of yours in. Only fish go in. **Why fish only:** a later truck load is always fish.
+   - **Fish storage:** see what's in it, or put one of your fish in. Only fish go in. **Why fish only:** a later truck load is always fish.
+     **Why nothing comes out:** a manager could take a fish out and sell it again, as often as they like, each time paid from the owner's account. For a faction market that would move the faction's money to anyone with `faction.properties`, without `faction.bank`.
    - **Paying account:** pick from the payer's open accounts in the market's currency.
 6. **A sale publishes [`OnFishSold`](../server-events.md#onfishsold)** with the count, weight, amount and currency.
 7. **Deleting the property** deletes its market, its sell points and its storage with the fish in it. Sell points inside the property move outside.
@@ -36,7 +37,7 @@ A property that buys fish. Players sell their catch at its sell points for cash,
 
 ## Known limitations
 
-- **No trucks or port market yet.** The storage only fills; owners empty it by hand.
+- **No trucks or port market yet.** The storage only fills. Once it holds 500 kg the market buys nothing more, until an admin deletes and recreates the market.
 - **The price is set by admins,** not by owners.
 - **Owners reach the storage only at a sell point.**
 - **One sale pays in one go:** if the account can't pay for everything chosen, nothing is sold. Sell fewer fish, or Sell one by one.

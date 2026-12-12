@@ -79,7 +79,7 @@ namespace OpenRP.Framework.Features.FishMarkets.Services.Dialogs
             bool isFactionOwned = _fishMarketService.GetProperty(market)?.GetOwnerFactionId().HasValue == true;
             return isFactionOwned
                 ? "The owning faction has no open bank account in the market's currency. Members with the bank permission can open one at a bank."
-                : "The property has no open bank account in the market's currency. An admin opens property accounts in /editbanks.";
+                : "The property has no open bank account in the market's currency. The owner can open one at a bank teller, or an admin in /editbanks.";
         }
 
         private string GetPayingAccountText(FishMarket market)
