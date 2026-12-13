@@ -40,6 +40,12 @@ All player commands of the Framework, grouped as in `/help`. `[argument]` is req
 | `/factionpermission [faction id] [permission]` | Admin | Give a faction a permission, or take it away again. This is how top-level factions get their permissions. | [Factions](features/factions.md) |
 | `/setfactionleader [target] [faction id]` | Admin | Make a player a leader of a faction, with its top rank. | [Factions](features/factions.md) |
 
+## Admin > Fishing
+
+| Command | Groups | Description | Feature |
+|---|---|---|---|
+| `/editfishmarkets` | Admin | Make properties fish markets, set their price per gram and paying account, and place their sell points. | [FishMarkets](features/fish-markets.md) |
+
 ## Admin > Jurisdictions
 
 | Command | Groups | Description | Feature |
@@ -173,6 +179,7 @@ All player commands of the Framework, grouped as in `/help`. `[argument]` is req
 | `/fitnet` | Default | Fit your Fishing Net to the saved Reefer you are on or next to. | [Fishing](features/fishing.md) |
 | `/netstorage` | Default | Open the net storage of the Reefer you are on or next to. | [Fishing](features/fishing.md) |
 | `/removenet` | Default | Take the net off the Reefer you are on or next to, once its storage is empty. | [Fishing](features/fishing.md) |
+| `/sellfish` | Default | Sell your fish at a fish market. Pressing Y there does the same. | [FishMarkets](features/fish-markets.md) |
 | `/trawl` | Default | Lower the net of the Reefer you are driving, or raise it early. | [Fishing](features/fishing.md) |
 
 ## Jurisdictions

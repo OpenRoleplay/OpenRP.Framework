@@ -40,6 +40,7 @@ OpenRP.Framework is the open-source (LGPL v3) gameplay library behind Open Rolep
 - [EmergencyCalls](features/emergency-calls.md): 911 with an AI dispatcher that relays calls on the radio
 - [Factions](features/factions.md): organisations with ranks and permissions
 - [Fishing](features/fishing.md): rod fishing, hotspots and trawling with a Reefer net
+- [FishMarkets](features/fish-markets.md): properties that buy fish per gram, paid from the owner's bank account, into a 500 kg storage; `/sellfish` and `/editfishmarkets`
 - [FlyMode](features/fly-mode.md): `/fly`, a free-flying camera for admins
 - [Harvestables](features/harvestables.md): harvestable plants
 - [Hotwire](features/hotwire.md): start a vehicle without a key
@@ -53,7 +54,7 @@ OpenRP.Framework is the open-source (LGPL v3) gameplay library behind Open Rolep
 - [Permissions](features/permissions.md): see the Permissions guide
 - [Phones](features/phones.md): 1992-style mobile phones: calls, texts, phone book, call log
 - [Players](features/players.md): find a player's account and character
-- [Properties](features/properties.md): buildings, doors and the property editor
+- [Properties](features/properties.md): buildings, doors, owners and the property editor
 - [Radios](features/radios.md): handheld and vehicle radios on frequencies, earpieces, `/editfrequencies`
 - [RoleplayChats](features/roleplay-chats.md): `/me`, `/do`, talk, OOC
 - [Skills](features/skills.md): character skills

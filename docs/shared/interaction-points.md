@@ -7,7 +7,7 @@ A spot in the world where a player can do something: a door, an ATM, a dropped i
 - **A label** with the spot's name and "Press Y or use /command". Coops and plants show their own text (eggs, leaves left).
 - **Y and the command do the same,** and always pick the same spot.
 - **Several spots within 1 unit of each other** (an item dropped next to an ATM): Y shows a short list to choose from. A single spot opens straight away.
-- **Optionally a pickup** marks a spot that nothing in the world shows. It's only a marker: walking into it does nothing. No feature uses one yet.
+- **Optionally a pickup** marks a spot that nothing in the world shows. It's only a marker: walking into it does nothing. Fish sell points use one.
 
 | Spot | Range | Command | Interior and virtual world |
 |---|---|---|---|
@@ -16,6 +16,7 @@ A spot in the world where a player can do something: a door, an ATM, a dropped i
 | [Dropped item](../features/dropped-items.md) | 1.5 | `/pickup` | Every one (dropped items aren't saved per world) |
 | [Chicken coop](../features/chicken-coops.md) | 3 | `/collectegg` | Every one |
 | [Plant](../features/harvestables.md) | 3 | `/harvest [resource]` | The map object's |
+| [Fish sell point](../features/fish-markets.md) | Set per point (3 in a shop, about 15 outdoors), with a $ marker | `/sellfish` | Its own, or its property's world |
 
 **Why Y:** SA-MP syncs only a few keys, and Y is already the action key (fishing uses it for a bite). Players learn one key for everything, with or without Open Extensions.
 
@@ -61,6 +62,6 @@ Some features need Y for something that isn't a spot, such as landing a fish. Th
 - **`InteractionPointOptions`:** what a feature passes in. `GetLabelText()` gives the default "{Prompt}", then "Press Y or use {CommandHint}".
 - **`IInteractionPointService`:** `SetPoint`, `RemovePoint`, `GetPointsInRange` (nearest first), `GetNearest<T>`, `UseInteractionKey` (claims, then the nearest point), `InteractAtNearestPoint`.
 - **`IInteractionKeyClaim`:** for features that need Y themselves.
-- **Used by:** Properties (`SetDoorPoint`), Banking (`SetAtmPoint`), DroppedItems, ChickenCoops and Harvestables, each with an `…InteractionServerSystem`.
+- **Used by:** Properties (`SetDoorPoint`), Banking (`SetAtmPoint`), DroppedItems, ChickenCoops and Harvestables, each with an `…InteractionServerSystem`, and FishMarkets (`SetSellPointPoint`, Y in `FishMarketServerSystem`).
 
 Want more? → [Server events](../server-events.md) · [Dialogs](dialogs.md)

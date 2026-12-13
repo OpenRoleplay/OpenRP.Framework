@@ -1,6 +1,6 @@
 using OpenRP.Framework.Features.Fishing.Components;
 using OpenRP.Framework.Features.Fishing.Entities;
-using OpenRP.Framework.Features.Fishing.Helpers;
+using OpenRP.Framework.Shared.Weights.Helpers;
 using OpenRP.Framework.Features.Inventories.Components;
 using OpenRP.Framework.Features.Players.Extensions;
 using OpenRP.Framework.Shared.Chat.Enums;
@@ -135,7 +135,7 @@ namespace OpenRP.Framework.Features.Fishing.Services.Dialogs
             Dictionary<int, InventoryItem> fishByRow = new Dictionary<int, InventoryItem>();
             foreach (InventoryItem inventoryItem in fish.Take(FishingSettings.MaxNetStorageDialogRows))
             {
-                int row = dialog.AddRow(inventoryItem.GetName(), FishWeightText.GetWeightText(inventoryItem.GetWeight()));
+                int row = dialog.AddRow(inventoryItem.GetName(), WeightText.GetWeightText(inventoryItem.GetWeight()));
                 fishByRow.Add(row, inventoryItem);
             }
             return fishByRow;

@@ -75,6 +75,12 @@ namespace OpenRP.Framework.Features.Currencies.Services
             return GetWalletBills(wallet, currencyId).Sum(bills => bills.GetValue());
         }
 
+        public decimal GetLargestPayableAmount(ulong currencyId, decimal upToAmount)
+        {
+            // Bills are taken largest first, so what's left over is always smaller than the smallest bill.
+            return upToAmount <= 0 ? 0 : GetTotalValue(GetBillsForAmount(currencyId, upToAmount));
+        }
+
         public async Task<CurrencyChangeResult> GiveCharacterCurrency(Character character, ulong currencyId, decimal amount)
         {
             Inventory? wallet = character.GetWallet();

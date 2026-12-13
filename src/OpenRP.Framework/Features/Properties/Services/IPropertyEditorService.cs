@@ -42,6 +42,15 @@ namespace OpenRP.Framework.Features.Properties.Services
         /// </summary>
         void SetPropertyJurisdiction(Property property, ulong? jurisdictionId);
 
+        /// <summary>Makes the character the property's only owner.</summary>
+        void SetPropertyOwnerCharacter(Property property, ulong characterId);
+
+        /// <summary>Makes the faction (or government) the property's only owner.</summary>
+        void SetPropertyOwnerFaction(Property property, ulong factionId);
+
+        /// <summary>Leaves the property without an owner.</summary>
+        void ClearPropertyOwner(Property property);
+
         /// <summary>
         /// Takes the properties out of a jurisdiction that was deleted, so they have none.
         /// </summary>

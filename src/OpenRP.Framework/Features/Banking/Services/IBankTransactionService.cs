@@ -41,5 +41,11 @@ namespace OpenRP.Framework.Features.Banking.Services
         /// back when the account can't take it.
         /// </summary>
         Task<string?> PayInCashAsync(Player player, ulong receiverAccountId, ulong currencyId, decimal amount, string description);
+
+        /// <summary>
+        /// Takes the money from the account and gives it to the player in cash, for goods they sold (a fish market
+        /// buying fish). The player needs no access to the account. Puts the money back when the cash doesn't fit.
+        /// </summary>
+        Task<string?> PayOutCashAsync(Player player, ulong fromAccountId, decimal amount, string description);
     }
 }

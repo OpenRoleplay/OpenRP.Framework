@@ -58,7 +58,6 @@ A bank's city can be annexed or become independent ("Lies in" in `/editjurisdict
 
 - **No cheques, interest or loans.**
 - **Local currency only,** and no currency exchange.
-- **Property accounts** are opened by admins, because properties have no owners yet.
 - **No payroll** or automatic payments.
 
 ## Deep dive
@@ -66,9 +65,9 @@ A bank's city can be annexed or become independent ("Lies in" in `/editjurisdict
 - **Code:** `Features/Banking/`.
 - **Services:**
   - `IBankService`: banks, branches and tellers;
-  - `IBankAccountService`: access rules, opening and closing, house accounts per currency (`GetOrOpenHouseAccount`), access lists, history;
+  - `IBankAccountService`: access rules, opening and closing, house accounts per currency (`GetOrOpenHouseAccount`), an owner's open accounts (`GetOpenAccountsOf`), access lists, history;
   - `BankJurisdictionGuard`: keeps a bank's jurisdiction from being deleted (an `IJurisdictionDeletionGuard`);
-  - `IBankTransactionService`: deposit, withdraw, transfer, card and cash payments, and the monthly fees;
+  - `IBankTransactionService`: deposit, withdraw, transfer, card and cash payments, the monthly fees, and `PayOutCashAsync`: an account paying a player in cash for goods, such as a [fish market](fish-markets.md) buying fish. The player needs no access to the account; the history shows "Purchase", and "Purchase refunded" when the cash didn't fit;
   - `IBankCardService` and `IAtmService`: see [Debit cards and ATMs](banking/cards-and-atms.md#deep-dive);
   - `ITellerService`: whether a teller can serve a customer right now;
   - `IBankEditorService`: `/editbanks`;

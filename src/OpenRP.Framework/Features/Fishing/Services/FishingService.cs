@@ -6,6 +6,7 @@ using OpenRP.Framework.Features.Fishing.Components;
 using OpenRP.Framework.Features.Fishing.Entities;
 using OpenRP.Framework.Features.Fishing.Enums;
 using OpenRP.Framework.Features.Fishing.Helpers;
+using OpenRP.Framework.Shared.Weights.Helpers;
 using OpenRP.Framework.Features.Inventories.Components;
 using OpenRP.Framework.Features.Items.Components;
 using OpenRP.Framework.Features.Items.Entities;
@@ -294,7 +295,7 @@ namespace OpenRP.Framework.Features.Fishing.Services
 
         private static void SendCatchMessage(Player player, FishLootModel loot, uint weightInGrams, bool isInInventory)
         {
-            string weightText = loot.LootKind == FishLootKind.Fish ? $" ({FishWeightText.GetWeightText(weightInGrams)})" : string.Empty;
+            string weightText = loot.LootKind == FishLootKind.Fish ? $" ({WeightText.GetWeightText(weightInGrams)})" : string.Empty;
             string whereText = isInInventory ? string.Empty : " It didn't fit in your inventory, so it landed at your feet.";
             player.SendPlayerInfoMessage(PlayerInfoMessageType.INFO, $"You caught: {loot.Name}{weightText}.{whereText}");
         }

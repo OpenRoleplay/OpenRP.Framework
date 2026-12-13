@@ -206,7 +206,7 @@ Table `PropertyDoors` (`PropertyDoorModel`).
 | `InsidePropertyId` | ulong? | → `Properties` (set null). The property whose virtual world the door is in; null = outside, in the shared world |
 
 ### `Properties`
-Table `Properties` (`PropertyModel`): `Name`, `JurisdictionId` → `Jurisdictions` (set null; null = none).
+Table `Properties` (`PropertyModel`): `Name`, `JurisdictionId` → `Jurisdictions` (set null; null = none), `OwnerCharacterId` → `Characters` and `OwnerFactionId` → `Factions` (both set null; at most one is set, null = nobody owns it).
 
 ### `Vehicles` (`VehicleModel`)
 Persistent vehicles.
@@ -266,6 +266,13 @@ The Framework seeds ids 1 to 26. Hosts can add their own:
 Table `VehicleFishingNets` (`VehicleFishingNetModel`) holds the nets fitted to Reefers:
 - `VehicleId` → `Vehicles` (cascade, unique);
 - `StorageInventoryId` → `Inventories` (cascade): the inventory holding the catch.
+
+### Fish markets
+
+| Table | Columns | Notes |
+|---|---|---|
+| `FishMarkets` (`FishMarketModel`) | `PropertyId` → `Properties` (cascade, unique), `PricePerGram` decimal(18,6), `StorageInventoryId` → `Inventories` (cascade), `PayingAccountId` → `BankAccounts` (set null) | The price is in the currency of the property's jurisdiction. The storage holds 500 kg of fish |
+| `FishSellPoints` (`FishSellPointModel`) | `FishMarketId` → `FishMarkets` (cascade), `X/Y/Z`, `Interior`, `InsidePropertyId` → `Properties` (set null; null = outside), `Range` | Placed in game with `/editfishmarkets`. See [FishMarkets](features/fish-markets.md) |
 
 ## Maps
 

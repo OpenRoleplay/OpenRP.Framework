@@ -75,6 +75,46 @@ namespace OpenRP.Framework.Features.Properties.Components
             ProcessChanges();
         }
 
+        /// <summary>The character who owns the property, or null.</summary>
+        public ulong? GetOwnerCharacterId()
+        {
+            return _propertyModel.OwnerCharacterId;
+        }
+
+        /// <summary>The faction (or government) that owns the property, or null.</summary>
+        public ulong? GetOwnerFactionId()
+        {
+            return _propertyModel.OwnerFactionId;
+        }
+
+        public bool HasOwner()
+        {
+            return _propertyModel.OwnerCharacterId.HasValue || _propertyModel.OwnerFactionId.HasValue;
+        }
+
+        /// <summary>Makes the character the only owner.</summary>
+        public void SetOwnerCharacter(ulong characterId)
+        {
+            _propertyModel.OwnerCharacterId = characterId;
+            _propertyModel.OwnerFactionId = null;
+            ProcessChanges();
+        }
+
+        /// <summary>Makes the faction the only owner.</summary>
+        public void SetOwnerFaction(ulong factionId)
+        {
+            _propertyModel.OwnerFactionId = factionId;
+            _propertyModel.OwnerCharacterId = null;
+            ProcessChanges();
+        }
+
+        public void ClearOwner()
+        {
+            _propertyModel.OwnerCharacterId = null;
+            _propertyModel.OwnerFactionId = null;
+            ProcessChanges();
+        }
+
         /// <summary>
         /// The doors of this property that are loaded and not deleted.
         /// </summary>

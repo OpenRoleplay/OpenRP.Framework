@@ -111,6 +111,8 @@ namespace OpenRP.Framework.Features.Banking.Services.Dialogs
                 BankTransactionType.TransferIn => $"From{other}",
                 BankTransactionType.TransferOut => $"To{other}",
                 BankTransactionType.Fee => "Monthly fee",
+                BankTransactionType.Purchase => $"Purchase{forWhat}",
+                BankTransactionType.PurchaseRefund => $"Purchase refunded{forWhat}",
                 _ => $"Fee from{other}"
             };
         }

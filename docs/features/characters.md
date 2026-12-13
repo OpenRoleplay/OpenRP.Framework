@@ -39,7 +39,7 @@ An account can have several characters. Each has its own name, skin, accent, inv
   - `CharacterPreferences`;
   - `CharacterCreation`, while creating.
 - **Services:**
-  - `ICharacterService`: create, load, select, save;
+  - `ICharacterService`: create, load, select, save, and `FindCharacterId` (by id or full name, for admin tools);
   - `ICharacterDialogService`: selection, preferences, traits.
 - **Systems:**
   - `CharacterSpawnServerSystem` handles the spawn;

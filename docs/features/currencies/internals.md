@@ -18,6 +18,7 @@ Each currency has **units**, the denominations (`CurrencyUnits`, for example $20
 | `GetCurrencyFormat(id, amount)` | The amount as text, for example "$12.50" |
 | `GetCharacterCurrencyAmount(character, id)` | How much is in the wallet |
 | `GiveCharacterCurrency` / `TakeCharacterCurrency` | Return a `CurrencyChangeResult`: `Success`, `NoWallet`, `NotEnoughFunds`, `NotEnoughSpace` or `AmountNotPayableInBills` |
+| `GetLargestPayableAmount` | Rounds an amount down to what the currency's bills and coins pay exactly, for prices worked out by weight, such as a [fish market's](../fish-markets.md) |
 | `GetExactBillsFromWallet(wallet, id, amount)` | Bills that add up exactly, or null |
 | `TransferBills(from, to, bills)` | False if the bills aren't there or don't fit |
 | `SetPlayerMoneyToCharacterCurrency(player, character)` | Updates the GTA money counter |

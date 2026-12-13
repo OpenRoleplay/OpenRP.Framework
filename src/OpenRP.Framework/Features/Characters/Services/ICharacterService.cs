@@ -13,6 +13,12 @@ namespace OpenRP.Framework.Features.Characters.Services
         /// The "First Last" names of these characters, online or not, by character id.
         /// </summary>
         Dictionary<ulong, string> GetCharacterNames(IEnumerable<ulong> characterIds);
+
+        /// <summary>
+        /// The character with this id, or the one character with this full name (First Last), with the reason when
+        /// there's none or several.
+        /// </summary>
+        (ulong? CharacterId, string? Error) FindCharacterId(string idOrFullName);
         bool CreateCharacter(Account account, CharacterModel newCharacter);
         Character? LoadCharacter(Player player, ulong characterId);
         Task SelectCharacterAsync(Player player, ulong characterId);

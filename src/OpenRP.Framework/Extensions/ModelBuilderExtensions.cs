@@ -8,6 +8,7 @@ using OpenRP.Framework.Features.Currencies.Models.DefaultData;
 using OpenRP.Framework.Features.DroppedItems.Models.Configurations;
 using OpenRP.Framework.Features.Factions.Models.Configurations;
 using OpenRP.Framework.Features.Fishing.Models;
+using OpenRP.Framework.Features.FishMarkets.Models.Configurations;
 using OpenRP.Framework.Features.Fishing.Models.DefaultData;
 using OpenRP.Framework.Features.Inventories.Models.Configurations;
 using OpenRP.Framework.Features.Inventories.Models.DefaultData;
@@ -56,6 +57,8 @@ namespace OpenRP.Framework.Extensions
             modelBuilder.ApplyConfiguration(new FishLootModelConfiguration());
             modelBuilder.ApplyConfiguration(new FishLootModelDefaultData());
             modelBuilder.ApplyConfiguration(new VehicleFishingNetModelConfiguration());
+            modelBuilder.ApplyConfiguration(new FishMarketModelConfiguration());
+            modelBuilder.ApplyConfiguration(new FishSellPointModelConfiguration());
 
             modelBuilder.ApplyConfiguration(new InventoryItemModelConfiguration());
 

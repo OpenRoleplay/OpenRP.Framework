@@ -97,6 +97,21 @@ namespace OpenRP.Framework.Features.Properties.Services
             property.SetJurisdictionId(jurisdictionId);
         }
 
+        public void SetPropertyOwnerCharacter(Property property, ulong characterId)
+        {
+            property.SetOwnerCharacter(characterId);
+        }
+
+        public void SetPropertyOwnerFaction(Property property, ulong factionId)
+        {
+            property.SetOwnerFaction(factionId);
+        }
+
+        public void ClearPropertyOwner(Property property)
+        {
+            property.ClearOwner();
+        }
+
         /// <summary>
         /// The database clears the link too, but loaded properties would save the old jurisdiction back over it.
         /// </summary>

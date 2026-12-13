@@ -31,12 +31,15 @@ See [The property editor](properties/editor.md).
 5. **On every startup,** the properties are exported as seed-data code. See [Default data export](properties/default-data.md).
 6. **[Actors](actors.md) can be inside a property too,** in its virtual world. Deleting a property publishes `OnPropertyDeleted`, and the actors inside it move outside.
 7. **A property can lie in one [jurisdiction](jurisdictions.md),** where it would pay property tax. Pick the most specific one, for example the city. Deleting the jurisdiction leaves the property without one.
-8. **A property can be a bank branch,** set in `/editbanks`. Its menu then shows "Branch of …", and the bank's tellers only work inside its branches (see [Banking](banking.md)).
+8. **A property can have an owner:** a character, or a faction (a government is a faction too). Admins set it in `/editproperties`.
+   - **Who runs it:** the owner, or the owning faction's leader and members whose rank has `faction.properties`. Features ask `IPropertyOwnershipService.IsPlayerPropertyManager`, for example a [fish market's](fish-markets.md) storage and paying account, and [Banking](banking/accounts.md) for who may open and use the property's bank accounts.
+   - **Why only admins set owners for now:** buying and renting don't exist yet.
+9. **A property can be a bank branch,** set in `/editbanks`. Its menu then shows "Branch of …", and the bank's tellers only work inside its branches (see [Banking](banking.md)).
    - **Why not the owner's:** property tax goes to where the building stands, not to where its owner is registered.
 
 ## Known limitations
 
-- **Doors only:** no owners, buying, renting, locks, storage or furniture yet.
+- **Owners are set by admins:** no buying, renting, locks, storage or furniture yet.
 - **Plain transitions:** going through is instant, with no fade or freeze, and no event for other features.
 - **Labels only:** no pickup or map icon.
 - **Virtual worlds can change.** A property's virtual world can differ after a restart.
