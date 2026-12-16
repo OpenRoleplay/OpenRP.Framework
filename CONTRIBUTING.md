@@ -37,7 +37,7 @@ Read [Architecture](docs/architecture.md) first. The short version:
 
 ## Commits and pull requests
 
-- Branch from `dev` and open your pull request against `dev`. `main` is the release branch: every merge into it publishes a new NuGet version.
+- Branch from `main` and open your pull request against `main`. Every merge into `main` publishes a new NuGet version.
 - **Commit messages:** one line that says what changed, in sentence case without a full stop, for example `Add batteries to phones and handheld radios`. Add bullet points below it if needed. If you changed the database, add a line like `Database: new table JurisdictionSettings. Hosts need a migration.`
 - **In the pull request,** say what changed and why, how you tested it in game, and whether it changes the database.
 - The build must pass. There are no automated tests yet, so describe your in-game test.

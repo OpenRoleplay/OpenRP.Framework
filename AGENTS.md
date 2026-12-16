@@ -65,7 +65,7 @@ OpenRP.Framework is the open-source (LGPL-3.0) gameplay library of Open Roleplay
 ### Don't
 - Don't add keys, tokens, passwords, IPs, Discord IDs or anything specific to one server.
 - Don't refactor or reformat code your task doesn't need. Existing code that breaks these rules is listed in `docs/architecture/conventions.md#known-inconsistencies`; fix it only where you are working anyway.
-- Don't commit, push or open pull requests unless asked. Branch from `dev`, never commit to `main`. 
+- Don't commit, push or open pull requests unless asked. Work on a branch from `main` and open pull requests against `main`; never commit to `main` directly.
 
 ## Before you finish
 
