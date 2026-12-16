@@ -1,0 +1,6 @@
+# .nightshift.yml
+verify: ns-sshbk6j7mzcc
+label: nightshift
+test: dotnet build OpenRP.Framework.sln --configuration Release
+avoid: [".github/"]
+notes: Read AGENTS.md first and follow it. Open pull requests against dev. No database model changes. Update docs/ in the same change. Say in the pull request that it isn't tested in game.
