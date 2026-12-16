@@ -2,6 +2,7 @@
 using OpenRP.Framework.Database;
 using OpenRP.Framework.Database.Models;
 using OpenRP.Framework.Features.Accounts.Components;
+using OpenRP.Framework.Features.Accounts.Enums;
 using OpenRP.Framework.Shared.ServerEvents.Entities.EventArgs;
 using OpenRP.Framework.Shared.ServerEvents.Services;
 using SampSharp.Entities.SAMP;
@@ -102,24 +103,46 @@ namespace OpenRP.Framework.Features.Accounts.Services
             return null;
         }
 
-        public bool CreateAccount(Player player, string username, string password)
+        public AccountCreationResult CreateAccount(Player player, string username, string password)
         {
-            AccountCreation accountCreation = player.GetComponent<AccountCreation>();
-
-            if (accountCreation != null)
+            AccountCreation? accountCreation = player.GetComponent<AccountCreation>();
+            if (accountCreation == null)
             {
-                AccountModel createdAccount = new AccountModel();
-                createdAccount.Username = accountCreation.Account.Username;
-                createdAccount.Password = accountCreation.Account.Password;
-
-                _dataContext.Accounts.Add(createdAccount);
-                int changes = _dataContext.SaveChanges();
-
-                player.DestroyComponents<AccountCreation>();
-
-                return changes > 0;
+                return AccountCreationResult.Failed;
             }
-            return false;
+
+            AccountModel createdAccount = new AccountModel();
+            createdAccount.Username = accountCreation.Account.Username;
+            createdAccount.Password = accountCreation.Account.Password;
+
+            AccountCreationResult result = SaveNewAccount(createdAccount);
+            if (result == AccountCreationResult.Created)
+            {
+                player.DestroyComponents<AccountCreation>();
+            }
+            return result;
+        }
+
+        private AccountCreationResult SaveNewAccount(AccountModel account)
+        {
+            _dataContext.Accounts.Add(account);
+            try
+            {
+                return _dataContext.SaveChanges() > 0 ? AccountCreationResult.Created : AccountCreationResult.Failed;
+            }
+            catch (DbUpdateException)
+            {
+                // Don't let the next SaveChanges on this context try the insert again.
+                _dataContext.Entry(account).State = EntityState.Detached;
+
+                // The unique index on Username refused it: another server or a website took the name meanwhile.
+                // Checked this way so the Framework doesn't depend on one database driver's error codes.
+                if (DoesAccountExist(account.Username))
+                {
+                    return AccountCreationResult.UsernameTaken;
+                }
+                throw;
+            }
         }
     }
 }

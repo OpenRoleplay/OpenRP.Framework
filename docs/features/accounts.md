@@ -9,10 +9,12 @@ There are no commands. Players register and log in from the [main menu](main-men
 ## How it works
 
 1. **Registering:**
-   - a username of 3–24 characters, not taken yet;
+   - a username of 3 to 24 letters, numbers or underscores, not taken yet in any letter case;
    - a password, entered twice.
 
    The password is stored as a **BCrypt** hash. **Why:** a leaked database doesn't reveal passwords.
+
+   The `Accounts` table has a unique index on `Username`, so the database itself refuses a second account with the same name ("Bob" and "bob" count as the same). If someone takes the name while the player is still registering, the player sees "Username Already Taken" and picks another. **Why:** several servers, and other tools such as a website, can create accounts in the same database, so a check in code alone can't stop two of them racing.
 2. **Logging in.** The username and password are checked, then the login is **claimed**. If the account is online somewhere else, the login is refused.
 3. **After login,** the `Account` component goes on the player, and [`OnAccountLoggedIn`](../server-events.md) is published. The main menu then opens the character selection.
 
@@ -24,7 +26,7 @@ There are no commands. Players register and log in from the [main menu](main-men
 
 ## Deep dive
 
-- **Code:** `Features/Accounts/`.
+- **Code:** `Features/Accounts/`. The username rules are in `Helpers/UsernameRules.cs`.
 - **Components:** `Account` and `AccountCreation`, both on the player.
 - **Services:**
   - `IAccountService`: check, create and log in;
