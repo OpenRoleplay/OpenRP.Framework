@@ -1,5 +1,6 @@
 ﻿using OpenRP.Framework.Database.Models;
 using OpenRP.Framework.Features.Accounts.Components;
+using OpenRP.Framework.Features.Accounts.Enums;
 using SampSharp.Entities.SAMP;
 using System;
 using System.Collections.Generic;
@@ -19,6 +20,9 @@ namespace OpenRP.Framework.Features.Accounts.Services
         /// Logs the player into the account, unless it's already logged in somewhere. Returns that error, or null.
         /// </summary>
         Task<string?> LoginPlayer(Player player, string username);
-        bool CreateAccount(Player player, string username, string password);
+        /// <summary>
+        /// Saves the account the player is registering. UsernameTaken when someone else took the name meanwhile.
+        /// </summary>
+        AccountCreationResult CreateAccount(Player player, string username, string password);
     }
 }

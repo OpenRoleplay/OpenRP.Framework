@@ -48,8 +48,7 @@ Also:
 Older code doesn't follow every rule yet. Fix what you touch, but don't mass-refactor.
 
 - **Console output:** some code uses `Console.WriteLine` instead of `ILogger<T>`.
-- **`async void`:** some handlers still are, for example `FishHotspotSystem.OnGameModeInit` and `PaymentSystem.ContinueAcceptedPayments`.
-- **Long classes:** `CreateOrUpdateVehicleDialog` and `Inventory` are far too long.
-- **Test code:** some `OnPlayerConnect` handlers contain temporary test logic.
+- **`async void`:** some handlers still are, for example `GiveMoneyCommand.GiveMoney` and `PaymentSystem.ContinueAcceptedPayments`.
+- **Long classes:** `Inventory` is far too long.
 
 Want more? → [ECS model](ecs.md) · [Threading](threading.md)

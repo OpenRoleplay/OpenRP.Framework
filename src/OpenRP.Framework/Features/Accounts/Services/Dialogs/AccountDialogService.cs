@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging;
 using OpenRP.Framework.Database.Models;
 using OpenRP.Framework.Features.Accounts.Components;
+using OpenRP.Framework.Features.Accounts.Enums;
+using OpenRP.Framework.Features.Accounts.Helpers;
 using OpenRP.Framework.Shared.Dialogs.Enums;
 using OpenRP.Framework.Shared.Dialogs.Helpers;
 using OpenRP.Framework.Shared.Dialogs;
@@ -142,41 +144,18 @@ namespace OpenRP.Framework.Features.Accounts.Services.Dialogs
         {
             BetterInputDialog registerDialog = new BetterInputDialog("Continue", "Go Back");
             registerDialog.SetTitle(TitleType.Children, "Account Creation", "Username");
-            registerDialog.SetContent($"Welcome to {ChatColor.Highlight}Open Roleplay{ChatColor.White}! Let's get started by creating your account.\r\n\r\nPlease enter your {ChatColor.Highlight}desired username{ChatColor.White}. This will be your {ChatColor.Highlight}account name{ChatColor.White} and cannot be changed later.\r\n\r\n{ChatColor.CornflowerBlue}Username Requirements:{ChatColor.White}\r\n- Must be between {ChatColor.Highlight}3 and 24 characters{ChatColor.White}.\r\n- Can only contain {ChatColor.Highlight}letters{ChatColor.White}, {ChatColor.Highlight}numbers{ChatColor.White}, and {ChatColor.Highlight}underscores (_){ChatColor.White}.\r\n- Should not include {ChatColor.Highlight}offensive{ChatColor.White} or {ChatColor.Highlight}inappropriate words{ChatColor.White}.");
+            registerDialog.SetContent($"Welcome to {ChatColor.Highlight}Open Roleplay{ChatColor.White}! Let's get started by creating your account.\r\n\r\nPlease enter your {ChatColor.Highlight}desired username{ChatColor.White}. This will be your {ChatColor.Highlight}account name{ChatColor.White} and cannot be changed later.\r\n\r\n" + GetUsernameRequirementsText());
             registerDialog.SetNewLinesAtLength(50);
 
             void StepOneDialogHandler(InputDialogResponse r)
             {
                 if (r.Response == DialogResponse.LeftButton)
                 {
-                    if (r.InputText.Length < 3)
+                    UsernameProblem? usernameProblem = UsernameRules.GetProblem(r.InputText);
+                    if (usernameProblem != null)
                     {
-                        BetterMessageDialog usernameLongerThanThreeCharactersDialog = new BetterMessageDialog("Retry");
-                        usernameLongerThanThreeCharactersDialog.SetTitle(TitleType.Children, "Account Creation", $"{ChatColor.Red}Invalid Username{ChatColor.White}");
-                        usernameLongerThanThreeCharactersDialog.SetContent($"Your chosen username is {ChatColor.Highlight}too short{ChatColor.White}. \r\n\r\n{ChatColor.CornflowerBlue}Username Requirements:{ChatColor.White}\r\n- Must be between {ChatColor.Highlight}3 and 24 characters{ChatColor.White}.\r\n- Can only contain {ChatColor.Highlight}letters{ChatColor.White}, {ChatColor.Highlight}numbers{ChatColor.White}, and {ChatColor.Highlight}underscores (_){ChatColor.White}.\r\n- Should not include {ChatColor.Highlight}offensive{ChatColor.White} or {ChatColor.Highlight}inappropriate words{ChatColor.White}.\r\n\r\nPlease {ChatColor.Highlight}try again{ChatColor.White} and choose a username that meets these requirements.");
-                        usernameLongerThanThreeCharactersDialog.SetNewLinesAtLength(50);
-
-                        void UsernameLongerThanThreeCharactersDialogHandler(MessageDialogResponse r)
-                        {
-                            OpenRegistrationAskUsernameDialog(player, onGoBack);
-                        };
-
-                        _dialogService.ShowIgnoringDisconnect(player, usernameLongerThanThreeCharactersDialog, UsernameLongerThanThreeCharactersDialogHandler);
-                    }
-
-                    if (r.InputText.Length > 24)
-                    {
-                        BetterMessageDialog usernameNoLongerThanTwentyFourCharactersDialog = new BetterMessageDialog("Retry");
-                        usernameNoLongerThanTwentyFourCharactersDialog.SetTitle(TitleType.Children, "Account Creation", $"{ChatColor.Red}Invalid Username{ChatColor.White}");
-                        usernameNoLongerThanTwentyFourCharactersDialog.SetContent($"Your chosen username is {ChatColor.Highlight}too long{ChatColor.White}. \r\n\r\n{ChatColor.CornflowerBlue}Username Requirements:{ChatColor.White}\r\n- Must be between {ChatColor.Highlight}3 and 24 characters{ChatColor.White}.\r\n- Can only contain {ChatColor.Highlight}letters{ChatColor.White}, {ChatColor.Highlight}numbers{ChatColor.White}, and {ChatColor.Highlight}underscores (_){ChatColor.White}.\r\n- Should not include {ChatColor.Highlight}offensive{ChatColor.White} or {ChatColor.Highlight}inappropriate words{ChatColor.White}.\r\n\r\nPlease {ChatColor.Highlight}try again{ChatColor.White} and choose a username that meets these requirements.");
-                        usernameNoLongerThanTwentyFourCharactersDialog.SetNewLinesAtLength(50);
-
-                        void UsernameNoLongerThanTwentyFourCharactersDialogHandler(MessageDialogResponse r)
-                        {
-                            OpenRegistrationAskUsernameDialog(player, onGoBack);
-                        };
-
-                        _dialogService.ShowIgnoringDisconnect(player, usernameNoLongerThanTwentyFourCharactersDialog, UsernameNoLongerThanTwentyFourCharactersDialogHandler);
+                        OpenRegistrationInvalidUsernameDialog(player, usernameProblem.Value, onGoBack);
+                        return;
                     }
 
                     if (_accountService.DoesAccountExist(r.InputText))
@@ -212,6 +191,36 @@ namespace OpenRP.Framework.Features.Accounts.Services.Dialogs
             }
 
             _dialogService.ShowIgnoringDisconnect(player, registerDialog, StepOneDialogHandler);
+        }
+
+        private void OpenRegistrationInvalidUsernameDialog(Player player, UsernameProblem problem, Action onGoBack)
+        {
+            BetterMessageDialog invalidUsernameDialog = new BetterMessageDialog("Retry");
+            invalidUsernameDialog.SetTitle(TitleType.Children, "Account Creation", $"{ChatColor.Red}Invalid Username{ChatColor.White}");
+            invalidUsernameDialog.SetContent($"{GetUsernameProblemText(problem)}\r\n\r\n{GetUsernameRequirementsText()}\r\n\r\nPlease {ChatColor.Highlight}try again{ChatColor.White} and choose a username that meets these requirements.");
+            invalidUsernameDialog.SetNewLinesAtLength(50);
+
+            void InvalidUsernameDialogHandler(MessageDialogResponse r)
+            {
+                OpenRegistrationAskUsernameDialog(player, onGoBack);
+            }
+
+            _dialogService.ShowIgnoringDisconnect(player, invalidUsernameDialog, InvalidUsernameDialogHandler);
+        }
+
+        private static string GetUsernameProblemText(UsernameProblem problem)
+        {
+            return problem switch
+            {
+                UsernameProblem.TooShort => $"Your chosen username is {ChatColor.Highlight}too short{ChatColor.White}.",
+                UsernameProblem.TooLong => $"Your chosen username is {ChatColor.Highlight}too long{ChatColor.White}.",
+                _ => $"Your chosen username contains {ChatColor.Highlight}characters that aren't allowed{ChatColor.White}."
+            };
+        }
+
+        private static string GetUsernameRequirementsText()
+        {
+            return $"{ChatColor.CornflowerBlue}Username Requirements:{ChatColor.White}\r\n- Must be between {ChatColor.Highlight}{UsernameRules.MinLength} and {UsernameRules.MaxLength} characters{ChatColor.White}.\r\n- Can only contain {ChatColor.Highlight}letters{ChatColor.White}, {ChatColor.Highlight}numbers{ChatColor.White}, and {ChatColor.Highlight}underscores (_){ChatColor.White}.\r\n- Should not include {ChatColor.Highlight}offensive{ChatColor.White} or {ChatColor.Highlight}inappropriate words{ChatColor.White}.";
         }
 
         public void OpenRegistrationUsernameAlreadyExistsDialog(Player player, Action onGoBack)
@@ -303,10 +312,16 @@ namespace OpenRP.Framework.Features.Accounts.Services.Dialogs
 
                         void PasswordSetDialogHandler(MessageDialogResponse r)
                         {
-                            if (_accountService.CreateAccount(player, accountCreation.Account.Username, accountCreation.Account.Password))
+                            AccountCreationResult result = _accountService.CreateAccount(player, accountCreation.Account.Username, accountCreation.Account.Password);
+                            if (result == AccountCreationResult.Created)
                             {
                                 OpenLoginAskPasswordDialog(player, accountCreation.Account.Username, onGoBack);
-                            } else
+                            }
+                            else if (result == AccountCreationResult.UsernameTaken)
+                            {
+                                OpenRegistrationUsernameAlreadyExistsDialog(player, onGoBack);
+                            }
+                            else
                             {
                                 onGoBack?.Invoke();
                             }

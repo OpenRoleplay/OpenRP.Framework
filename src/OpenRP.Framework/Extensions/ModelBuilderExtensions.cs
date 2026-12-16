@@ -1,7 +1,8 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using OpenRP.Framework.Database.Models;
 using OpenRP.Framework.Features.AccountSettingsFeature.Models.Configuration;
 using OpenRP.Framework.Features.Actors.Models.Configurations;
+using OpenRP.Framework.Features.Accounts.Models.Configuration;
 using OpenRP.Framework.Features.Characters.Models.Configuration;
 using OpenRP.Framework.Features.Currencies.Models.Configuration;
 using OpenRP.Framework.Features.Currencies.Models.DefaultData;
@@ -35,6 +36,7 @@ namespace OpenRP.Framework.Extensions
     {
         public static ModelBuilder ApplyOpenRoleplayFrameworkModelConfigurations(this ModelBuilder modelBuilder)
         {
+            modelBuilder.ApplyConfiguration(new AccountModelConfiguration());
             modelBuilder.ApplyConfiguration(new AccountSettingsModelConfiguration());
 
             modelBuilder.ApplyConfiguration(new CharacterModelConfiguration());

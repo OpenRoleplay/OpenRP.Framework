@@ -26,7 +26,7 @@ The [host](glossary.md#host) owns the actual schema and its migrations; see [See
 ### `Accounts` (`AccountModel`)
 | Column | Type | Meaning |
 |---|---|---|
-| `Username` | string | Login name |
+| `Username` | varchar(24), case-insensitive | Login name, unique in any letter case (unique index; see [Upgrading a host](features/accounts.md#upgrading-a-host)) |
 | `Password` | string | BCrypt hash |
 | `Level`, `Experience` | uint | Account level (not used by Framework features yet) |
 | `IsOnline` | bool | Logged in on some server right now ([one login per account](persistence/sessions.md)) |
