@@ -7,7 +7,7 @@ Admin and tester commands that don't belong to another feature. Other admin tool
 | Command | Groups | Does |
 |---|---|---|
 | `/givemoney [receiver] [currency code] [amount]` | Admin | Gives money; a negative amount takes it |
-| `/giveitem [player] [item id] <amount>` | Admin | Gives a player new items with their normal defaults. The amount is 1 when left out. See the [item ids](items.md) |
+| `/giveitem [player] [item id] <amount>` | Admin | Gives a player new items with their normal defaults. The amount is 1 when left out. See the [item ids](items.md) and [what each kind of item gets](#what-giveitem-gives) |
 | `/givepermissiongroup [player] [group]` | Admin | Gives a [permission group](../permissions.md), effective at once |
 | `/gotopos [x] [y] [z] <interior> <virtual world>` | Admin | Teleports, for example into a GTA interior. Accepts `.` or `,` as the decimal separator |
 | `/tprel [player] [distance] [direction]` | Admin | Moves a player a distance `forward`, `back`, `left`, `right`, `up` or `down` (or `f`, `b`, `l`, `r`, `u`, `d`), relative to where they face. In a vehicle, the vehicle moves with everyone in it |
@@ -15,12 +15,22 @@ Admin and tester commands that don't belong to another feature. Other admin tool
 | `/sv`, `/spawnveh`, `/spawnvehicle [model] <color> <color>` | Admin, Tester | Spawns a temporary vehicle and puts you in it |
 | `/testerkit` | Tester, Admin | Gives you the hotwire tools |
 
+## What `/giveitem` gives
+
+| Kind of item | What happens |
+|---|---|
+| Phone, radio, radio earpiece | Each one is made like `/givephone`, `/giveradio` or `/giveearpiece` would, with the same messages (a phone's number, for example). It stops at the first one that fails and says how many were given |
+| Wallet (any item that holds an inventory) | Each wallet gets its own empty inventory of 500 g, so it can hold money |
+| Vehicle key | Refused: a key needs a vehicle. Use the **Give key** row in the [vehicle editor](vehicles/editor.md#giving-a-key) |
+| Anything else | Added as a plain item. Items that don't stack each get their own row |
+
+**Why through the other features:** a phone or radio only works with its own phone or radio behind it, and those features already make them for `/givephone` and `/giveradio`. `/giveitem` uses the same services instead of copying them.
+
 **Why `/tprel`:** it only changes the position, so it works inside a property's own virtual world without knowing its number, for example to free someone stuck in a wall. `/gotopos` always sets the interior and virtual world.
 
 ## Known limitations
 
 - **No moderation tools yet:** no kick, ban, mute, spectate, reports or admin chat.
-- **`/giveitem` gives plain items.** A wallet, vehicle key, phone or radio given this way isn't linked to anything, so it doesn't work like a real one.
 - **Temporary vehicles.** `/sv` vehicles aren't saved and have no key, and `/deletevehicle` refuses them.
 - **No `/help` group.** `/setweathertime` and `/testerkit` appear ungrouped in `/help`.
 

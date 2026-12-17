@@ -17,6 +17,11 @@ namespace OpenRP.Framework.Features.Phones.Services
         (Phone? Phone, string? Error) GivePhone(Player player);
 
         /// <summary>
+        /// Gives the receiver a new phone and tells the admin its number and the receiver how to use it, as /givephone does.
+        /// </summary>
+        string? GivePhoneFromAdmin(Player admin, Player receiver);
+
+        /// <summary>
         /// Turns the phone on or off. Turning it on beeps for texts that came in while it was off. Returns why it can't
         /// turn on (an empty battery), or null.
         /// </summary>

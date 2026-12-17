@@ -10,6 +10,8 @@ using OpenRP.Framework.Features.Phones.Helpers;
 using OpenRP.Framework.Features.Players.Extensions;
 using OpenRP.Framework.Shared.BaseManager.Entities;
 using OpenRP.Framework.Shared.Batteries.Helpers;
+using OpenRP.Framework.Shared.Chat.Enums;
+using OpenRP.Framework.Shared.Chat.Extensions;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using System;
@@ -68,6 +70,20 @@ namespace OpenRP.Framework.Features.Phones.Services
             additionalData.SetString("PHONE_ID", phone.GetId().ToString());
             inventory.AddItem(phoneItem, 1, additionalData);
             return (phone, null);
+        }
+
+        public string? GivePhoneFromAdmin(Player admin, Player receiver)
+        {
+            (Phone? phone, string? error) = GivePhone(receiver);
+            if (error != null)
+            {
+                return error;
+            }
+
+            string number = PhoneNumbers.Format(phone!.GetNumber());
+            admin.SendPlayerInfoMessage(PlayerInfoMessageType.ADMIN, $"You gave {receiver.Name} a phone with number {number}.");
+            receiver.SendPlayerInfoMessage(PlayerInfoMessageType.INFO, $"You received a mobile phone. Its number is {number}. Use /phone to use it.");
+            return null;
         }
 
         public string? SetPower(Phone phone, bool isOn)

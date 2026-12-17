@@ -11,6 +11,8 @@ using OpenRP.Framework.Features.Radios.Entities;
 using OpenRP.Framework.Features.Radios.Enums;
 using OpenRP.Framework.Features.Radios.Helpers;
 using OpenRP.Framework.Shared.Batteries.Helpers;
+using OpenRP.Framework.Shared.Chat.Enums;
+using OpenRP.Framework.Shared.Chat.Extensions;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using System;
@@ -66,6 +68,32 @@ namespace OpenRP.Framework.Features.Radios.Services
             }
 
             inventory!.AddItem(earpieceItem!, 1, ItemAdditionalData.Parse(string.Empty));
+            return null;
+        }
+
+        public string? GiveRadioFromAdmin(Player admin, Player receiver)
+        {
+            (Radio? radio, string? error) = GiveRadio(receiver);
+            if (error != null)
+            {
+                return error;
+            }
+
+            admin.SendPlayerInfoMessage(PlayerInfoMessageType.ADMIN, $"You gave {receiver.Name} a handheld radio, tuned to {radio!.GetFrequency()}.");
+            receiver.SendPlayerInfoMessage(PlayerInfoMessageType.INFO, "You received a handheld radio. Use /radio to tune it and /r to talk.");
+            return null;
+        }
+
+        public string? GiveEarpieceFromAdmin(Player admin, Player receiver)
+        {
+            string? error = GiveEarpiece(receiver);
+            if (error != null)
+            {
+                return error;
+            }
+
+            admin.SendPlayerInfoMessage(PlayerInfoMessageType.ADMIN, $"You gave {receiver.Name} a radio earpiece.");
+            receiver.SendPlayerInfoMessage(PlayerInfoMessageType.INFO, "You received a radio earpiece. Choose Earpiece in /radio to keep radio traffic to yourself.");
             return null;
         }
 

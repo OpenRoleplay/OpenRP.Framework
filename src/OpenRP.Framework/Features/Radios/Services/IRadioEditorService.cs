@@ -22,6 +22,16 @@ namespace OpenRP.Framework.Features.Radios.Services
         string? GiveEarpiece(Player player);
 
         /// <summary>
+        /// Gives the receiver a new handheld radio and tells both players, as /giveradio does.
+        /// </summary>
+        string? GiveRadioFromAdmin(Player admin, Player receiver);
+
+        /// <summary>
+        /// Gives the receiver a radio earpiece and tells both players, as /giveearpiece does.
+        /// </summary>
+        string? GiveEarpieceFromAdmin(Player admin, Player receiver);
+
+        /// <summary>
         /// Turns the radio on or off. Returns why it can't turn on (an empty battery), or null.
         /// </summary>
         string? SetPower(Radio radio, bool isOn);

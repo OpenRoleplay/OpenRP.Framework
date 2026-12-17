@@ -1,6 +1,9 @@
 using OpenRP.Framework.Features.Inventories.Components;
+using OpenRP.Framework.Features.Inventories.Services;
 using OpenRP.Framework.Features.Items.Components;
+using OpenRP.Framework.Features.Phones.Services;
 using OpenRP.Framework.Features.Players.Extensions;
+using OpenRP.Framework.Features.Radios.Services;
 using OpenRP.Framework.Shared.Chat.Enums;
 using OpenRP.Framework.Shared.Chat.Extensions;
 using SampSharp.Entities;
@@ -11,11 +14,20 @@ namespace OpenRP.Framework.Features.Items.Services
 {
     public class ItemGiveService : IItemGiveService
     {
-        private readonly IEntityManager _entityManager;
+        private const string VehicleKeyRefusal = "A vehicle key needs a vehicle. Use the Give key row in the vehicle editor (/editvehicle) instead.";
 
-        public ItemGiveService(IEntityManager entityManager)
+        private readonly IEntityManager _entityManager;
+        private readonly IInventoryManager _inventoryManager;
+        private readonly IPhoneEditorService _phoneEditorService;
+        private readonly IRadioEditorService _radioEditorService;
+
+        public ItemGiveService(IEntityManager entityManager, IInventoryManager inventoryManager,
+            IPhoneEditorService phoneEditorService, IRadioEditorService radioEditorService)
         {
             _entityManager = entityManager;
+            _inventoryManager = inventoryManager;
+            _phoneEditorService = phoneEditorService;
+            _radioEditorService = radioEditorService;
         }
 
         public void GiveItem(Player admin, Player receiver, int itemId, int amount)
@@ -28,8 +40,59 @@ namespace OpenRP.Framework.Features.Items.Services
                 return;
             }
 
-            AddToInventory(receiver.GetPlayerCurrentlyPlayingAsCharacter().GetInventory()!, item!, (uint)amount);
-            SendItemGivenMessages(admin, receiver, item!, amount);
+            if (item!.IsItemPhone() || item.IsItemRadio() || item.IsItemRadioEarpiece())
+            {
+                GiveLinkedItems(admin, receiver, item, amount);
+                return;
+            }
+
+            Inventory inventory = receiver.GetPlayerCurrentlyPlayingAsCharacter().GetInventory()!;
+            if (item.IsItemInventory())
+            {
+                AddItemsWithOwnInventory(inventory, item, (uint)amount);
+            }
+            else
+            {
+                AddToInventory(inventory, item, (uint)amount);
+            }
+            SendItemGivenMessages(admin, receiver, item, amount);
+        }
+
+        /// <summary>
+        /// Phones and radios need a phone or radio behind the item, so they come from the same services as /givephone,
+        /// /giveradio and /giveearpiece, one at a time, with their messages. Stops at the first one that fails.
+        /// </summary>
+        private void GiveLinkedItems(Player admin, Player receiver, Item item, int amount)
+        {
+            for (int i = 0; i < amount; i++)
+            {
+                string? error = GiveLinkedItem(admin, receiver, item);
+                if (error != null)
+                {
+                    admin.SendPlayerInfoMessage(PlayerInfoMessageType.ERROR, i == 0 ? error : $"Gave {i} of {amount}. {error}");
+                    return;
+                }
+            }
+        }
+
+        private string? GiveLinkedItem(Player admin, Player receiver, Item item)
+        {
+            if (item.IsItemPhone())
+                return _phoneEditorService.GivePhoneFromAdmin(admin, receiver);
+            if (item.IsItemRadio())
+                return _radioEditorService.GiveRadioFromAdmin(admin, receiver);
+            return _radioEditorService.GiveEarpieceFromAdmin(admin, receiver);
+        }
+
+        /// <summary>
+        /// A wallet or other container gets its own empty inventory each, so it can hold money.
+        /// </summary>
+        private void AddItemsWithOwnInventory(Inventory inventory, Item item, uint amount)
+        {
+            for (uint i = 0; i < amount; i++)
+            {
+                _inventoryManager.AddItemWithOwnInventory(inventory, item);
+            }
         }
 
         private Item? FindItem(int itemId)
@@ -43,6 +106,8 @@ namespace OpenRP.Framework.Features.Items.Services
                 return "The amount must be at least 1.";
             if (item == null)
                 return $"There is no item with id {itemId}.";
+            if (item.IsItemVehicleKey())
+                return VehicleKeyRefusal;
             if (!receiver.IsPlayerPlayingAsCharacter())
                 return "That player is not playing as a character.";
 
