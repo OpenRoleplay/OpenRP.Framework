@@ -1,6 +1,8 @@
 using OpenRP.Framework.Features.Properties.Components;
 using SampSharp.Entities.SAMP;
 
+using System.Threading.Tasks;
+
 namespace OpenRP.Framework.Features.Properties.Services
 {
     public interface IPropertyService
@@ -8,12 +10,14 @@ namespace OpenRP.Framework.Features.Properties.Services
         /// <summary>
         /// Moves the player through the door they're standing at to the door it leads to, or tells them why not.
         /// </summary>
-        void UseNearbyDoor(Player player);
+        Task UseNearbyDoor(Player player);
 
         /// <summary>
-        /// Moves the player through this door to the door it leads to, or tells them why not.
+        /// Moves the player through this door to the door it leads to, or tells them why not: frozen, with the screen
+        /// faded while the interior loads, then publishes the entered and exited events. Ignored while the player is
+        /// already going through a door.
         /// </summary>
-        void UseDoor(Player player, PropertyDoor door);
+        Task UseDoor(Player player, PropertyDoor door);
 
         /// <summary>
         /// The nearest door the player is standing at, in their interior and virtual world, or null when there is none.

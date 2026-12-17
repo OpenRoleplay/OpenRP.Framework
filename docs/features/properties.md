@@ -20,6 +20,9 @@ See [The property editor](properties/editor.md).
 
 1. **Doors.** A door has a position, a facing angle, an [interior](../glossary.md#interior) and a name. Each door is an [interaction point](../shared/interaction-points.md). Its label reads, for example, "Entrance of Little Lady", then "Press Y or use /enter".
 2. **Going through** puts you at the door it leads to: its spot, its angle, its interior and its virtual world.
+   - **The transition:** you're frozen, the screen [fades to black](../shared/screen-fades.md), you're moved, and after about a second you can move again while the screen fades back in. Using a door again during this is ignored, and leaving the server halfway stops it cleanly.
+   - **Why the wait:** the interior's objects stream in during that second, so you don't see the world pop in or fall through the floor.
+   - **Events:** after the move, going into a property publishes `OnPropertyEntered` and coming out of one publishes `OnPropertyExited` (with the player, the property and the door used). Going straight from one property into another publishes both; moving between doors inside one property publishes neither. See [Server events](../server-events.md#onpropertyentered).
    - **One link per pair.** Linking an entrance to its exit stores only "entrance → exit"; the exit has no link of its own, so it leads back to the door that links to it.
    - **Why:** seed data can't hold two doors that point at each other (EF Core can't insert such rows), so with one link per pair the links ship with the [default data](properties/default-data.md).
 3. **Each door is outside or inside a property.** Outside doors are in the shared world (virtual world 0); a door inside a property is in that property's own [virtual world](../glossary.md#virtual-world).
@@ -40,7 +43,6 @@ See [The property editor](properties/editor.md).
 ## Known limitations
 
 - **Owners are set by admins:** no buying, renting, locks, storage or furniture yet.
-- **Plain transitions:** going through is instant, with no fade or freeze, and no event for other features.
 - **Labels only:** no pickup or map icon.
 - **Virtual worlds can change.** A property's virtual world can differ after a restart.
 

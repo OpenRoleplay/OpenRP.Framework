@@ -3,6 +3,8 @@ using OpenRP.Framework.Features.Properties.Services;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 
+using System.Threading.Tasks;
+
 namespace OpenRP.Framework.Features.Properties.Commands
 {
     public class EnterCommand : ISystem
@@ -10,17 +12,17 @@ namespace OpenRP.Framework.Features.Properties.Commands
         [ServerCommand(PermissionGroups = new string[] { "Default" },
             Description = "Go through the property door you're standing at.",
             CommandGroups = new string[] { "Properties" })]
-        public void Enter(Player player, IPropertyService propertyService)
+        public Task Enter(Player player, IPropertyService propertyService)
         {
-            propertyService.UseNearbyDoor(player);
+            return propertyService.UseNearbyDoor(player);
         }
 
         [ServerCommand(PermissionGroups = new string[] { "Default" },
             Description = "Go through the property door you're standing at.",
             CommandGroups = new string[] { "Properties" })]
-        public void Exit(Player player, IPropertyService propertyService)
+        public Task Exit(Player player, IPropertyService propertyService)
         {
-            propertyService.UseNearbyDoor(player);
+            return propertyService.UseNearbyDoor(player);
         }
     }
 }
