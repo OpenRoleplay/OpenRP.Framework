@@ -1,4 +1,5 @@
 ﻿using OpenRP.Framework.Features.Inventories.Components;
+using OpenRP.Framework.Features.Items.Components;
 using OpenRP.Framework.Shared.BaseManager.Helpers;
 using System;
 using System.Collections.Generic;
@@ -19,5 +20,10 @@ namespace OpenRP.Framework.Features.Inventories.Services
         /// The inventory with this id, loading it first when it isn't loaded yet. Null when it doesn't exist.
         /// </summary>
         Inventory? LoadInventory(ulong inventoryId);
+
+        /// <summary>
+        /// Adds one item that holds an inventory, such as a wallet, with a new empty inventory linked to it. False when it isn't such an item or doesn't fit.
+        /// </summary>
+        bool AddItemWithOwnInventory(Inventory inventory, Item item);
     }
 }

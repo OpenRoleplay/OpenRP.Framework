@@ -81,7 +81,7 @@ A handheld runs on a battery, in real time, like a 1992 police handheld. Vehicle
   - `IRadioFrequencyService`: the rules: `CanListen`, `GetTalkError` and labels;
   - `IRadioService`: finding radios: carried, in your vehicle, and every radio playing a frequency (`GetPlayingRadios`);
   - `IRadioBroadcastService`: `TransmitFromPlayer` and `TransmitFromSystem`, which other features use to talk on the radio, like 911;
-  - `IRadioEditorService`: giving radios, tuning, frequencies and vehicle radios;
+  - `IRadioEditorService`: giving radios and earpieces (`Give…FromAdmin` also sends the command's messages), tuning, frequencies and vehicle radios;
   - `IRadioDialogService`: the menus.
 - **Events:** publishes [`OnRadiosLoaded`](../server-events.md#onradiosloaded) after loading, so features can create the frequencies they need, and handles [`OnPlayerInventoryItemUsed`](../server-events.md#onplayerinventoryitemused) to open the menu.
 - **Tables:** [Radios](../database.md#radios).

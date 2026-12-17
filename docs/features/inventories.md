@@ -40,7 +40,7 @@ Picking an item offers, depending on the item:
 - **Extra data:** `Helpers/ItemAdditionalData` parses and compares the key/value text. "Personalised" keys don't stop stacking.
 - **Names of their own:** an `IInventoryItemNameProvider`, registered with `AddInventoryItemNameProvider<T>()`, gives the items it handles their own name and Extra Information in the inventory, such as a debit card showing its account. Other items show their item type's name. **Why:** the name can come from data another feature owns, such as an account name, which can't be stored in the item's extra data.
 - **Services:**
-  - `IInventoryManager`: `CreateInventory` and `LoadInventory`;
+  - `IInventoryManager`: `CreateInventory`, `LoadInventory` and `AddItemWithOwnInventory` (adds a wallet or other container with a new, empty 500 g inventory linked to it, used by `/giveitem`);
   - `IInventoryItemManager`;
   - `IInventoryDialogService`.
 - **Persistence:** [BaseManager](../persistence/base-manager.md), with a 60-second sync (`InventorySystem`).

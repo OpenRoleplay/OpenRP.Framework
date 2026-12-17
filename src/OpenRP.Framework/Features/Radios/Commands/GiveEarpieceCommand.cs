@@ -14,15 +14,11 @@ namespace OpenRP.Framework.Features.Radios.Commands
             CommandGroups = new string[] { "Admin", "Radio" })]
         public void GiveEarpiece(Player player, IRadioEditorService radioEditorService, Player playerid)
         {
-            string? error = radioEditorService.GiveEarpiece(playerid);
+            string? error = radioEditorService.GiveEarpieceFromAdmin(player, playerid);
             if (error != null)
             {
                 player.SendPlayerInfoMessage(PlayerInfoMessageType.ERROR, error);
-                return;
             }
-
-            player.SendPlayerInfoMessage(PlayerInfoMessageType.ADMIN, $"You gave {playerid.Name} a radio earpiece.");
-            playerid.SendPlayerInfoMessage(PlayerInfoMessageType.INFO, "You received a radio earpiece. Choose Earpiece in /radio to keep radio traffic to yourself.");
         }
 
         [ServerCommand(PermissionGroups = new string[] { "Admin" },
