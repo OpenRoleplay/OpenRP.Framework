@@ -20,6 +20,7 @@ namespace OpenRP.Framework.Features.Properties.Services
         private const int OutsideVirtualWorld = 0;
         private const float DoorRange = 3.0f;
         private const string DoorCommand = "/enter";
+        private const string NoDestinationError = "This door doesn't lead anywhere.";
         // Time for the interior's objects to stream in before the player can move and see again.
         private const int InteriorLoadDelayInMilliseconds = 1000;
 
@@ -57,62 +58,107 @@ namespace OpenRP.Framework.Features.Properties.Services
             {
                 return;
             }
+
             PropertyDoor? destinationDoor = GetDestinationDoor(door);
-            if (destinationDoor == null)
+            string? error = GetUseDoorError(player, destinationDoor);
+            if (error != null)
             {
-                player.SendPlayerInfoMessage(PlayerInfoMessageType.ERROR, "This door doesn't lead anywhere.");
+                player.SendPlayerInfoMessage(PlayerInfoMessageType.ERROR, error);
                 return;
             }
 
             player.AddComponent<PropertyDoorTransition>();
+            bool isCompleted = false;
             try
             {
-                await MovePlayerThroughDoor(player, door, destinationDoor);
+                isCompleted = await MovePlayerThroughDoor(player, door, destinationDoor!);
             }
             finally
             {
-                if (player.IsComponentAlive)
-                {
-                    player.DestroyComponents<PropertyDoorTransition>();
-                }
+                EndTransition(player, isCompleted);
             }
         }
 
-        /// <summary>
-        /// Freeze, fade out, move, let the interior load, unfreeze, fade in. Stops when the player leaves on the way.
-        /// </summary>
-        private async Task MovePlayerThroughDoor(Player player, PropertyDoor door, PropertyDoor destinationDoor)
+        private static string? GetUseDoorError(Player player, PropertyDoor? destinationDoor)
         {
+            if (player.InAnyVehicle)
+                return "You can't use a door from inside a vehicle.";
+            return destinationDoor == null ? NoDestinationError : null;
+        }
+
+        /// <summary>
+        /// Freeze, fade out, move, let the interior load, unfreeze, fade in. False when it stopped on the way: the player
+        /// left or died, or the destination was deleted.
+        /// </summary>
+        private async Task<bool> MovePlayerThroughDoor(Player player, PropertyDoor door, PropertyDoor destinationDoor)
+        {
+            // Read before the first await: the door can be deleted during the fade.
+            ulong doorId = door.GetId();
+            ulong? fromPropertyId = door.GetInsidePropertyId();
+
             player.ToggleControllable(false);
             await _screenFadeService.FadeOut(player);
-            if (!player.IsComponentAlive)
+            if (!IsAliveInGame(player))
             {
-                return;
+                return false;
+            }
+            if (!destinationDoor.IsComponentAlive || destinationDoor.IsDeleted())
+            {
+                player.SendPlayerInfoMessage(PlayerInfoMessageType.ERROR, NoDestinationError);
+                return false;
             }
 
-            if (destinationDoor.IsComponentAlive)
-            {
-                ulong? fromPropertyId = door.IsComponentAlive ? door.GetInsidePropertyId() : null;
-                ulong doorId = door.IsComponentAlive ? door.GetId() : destinationDoor.GetId();
-                MovePlayerToDoor(player, destinationDoor);
-                PublishDoorEvents(player, doorId, fromPropertyId, destinationDoor.GetInsidePropertyId());
-            }
+            ulong? toPropertyId = destinationDoor.GetInsidePropertyId();
+            MovePlayerToDoor(player, destinationDoor);
+            await PublishDoorEvents(player, doorId, fromPropertyId, toPropertyId);
+            return await ShowInterior(player);
+        }
 
+        /// <summary>
+        /// Gives the interior time to load, then unfreezes the player and fades in. False when they left or died meanwhile.
+        /// </summary>
+        private async Task<bool> ShowInterior(Player player)
+        {
             await Task.Delay(InteriorLoadDelayInMilliseconds);
-            if (!player.IsComponentAlive)
+            if (!IsAliveInGame(player))
             {
-                return;
+                return false;
             }
 
             player.ToggleControllable(true);
             await _screenFadeService.FadeIn(player);
+            return true;
+        }
+
+        /// <summary>
+        /// Lets the player use doors again. A transition that stopped or failed halfway must not leave them frozen or
+        /// looking at a black screen.
+        /// </summary>
+        private void EndTransition(Player player, bool isCompleted)
+        {
+            if (!player.IsComponentAlive)
+            {
+                return;
+            }
+
+            player.DestroyComponents<PropertyDoorTransition>();
+            if (!isCompleted)
+            {
+                player.ToggleControllable(true);
+                _screenFadeService.Clear(player);
+            }
+        }
+
+        private static bool IsAliveInGame(Player player)
+        {
+            return player.IsComponentAlive && player.State != PlayerState.Wasted;
         }
 
         /// <summary>
         /// Leaving the property the door is in, then entering the one the destination is in. Moving within one property
-        /// publishes nothing.
+        /// publishes nothing. A handler that fails is logged by the event dispatcher and doesn't stop the transition.
         /// </summary>
-        private void PublishDoorEvents(Player player, ulong doorId, ulong? fromPropertyId, ulong? toPropertyId)
+        private async Task PublishDoorEvents(Player player, ulong doorId, ulong? fromPropertyId, ulong? toPropertyId)
         {
             if (fromPropertyId == toPropertyId)
             {
@@ -120,11 +166,11 @@ namespace OpenRP.Framework.Features.Properties.Services
             }
             if (fromPropertyId.HasValue)
             {
-                _ = _serverEventAggregator.PublishAsync(new OnPropertyExitedEventArgs { Player = player, PropertyId = fromPropertyId.Value, DoorId = doorId });
+                await _serverEventAggregator.PublishAsync(new OnPropertyExitedEventArgs { Player = player, PropertyId = fromPropertyId.Value, DoorId = doorId });
             }
-            if (toPropertyId.HasValue)
+            if (toPropertyId.HasValue && player.IsComponentAlive)
             {
-                _ = _serverEventAggregator.PublishAsync(new OnPropertyEnteredEventArgs { Player = player, PropertyId = toPropertyId.Value, DoorId = doorId });
+                await _serverEventAggregator.PublishAsync(new OnPropertyEnteredEventArgs { Player = player, PropertyId = toPropertyId.Value, DoorId = doorId });
             }
         }
 

@@ -13,7 +13,9 @@ player.ToggleControllable(true);
 await screenFadeService.FadeIn(player);
 ```
 
-Start it from the main thread with `await`. Both methods stop early when the player leaves, so check `player.IsComponentAlive` after each `await` before you use the player.
+Start it from the main thread with `await`. `FadeOut` and `FadeIn` stop early when the player leaves, so check `player.IsComponentAlive` after each `await` before you use the player.
+
+If something can go wrong between the two, call `Clear(player)` in a `finally`: it removes the black at once, and does nothing when the screen isn't faded.
 
 ## How it works
 

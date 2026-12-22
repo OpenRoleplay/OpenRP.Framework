@@ -16,6 +16,7 @@ namespace OpenRP.Framework.Shared.ScreenFades.Components
             _box = box;
         }
 
+        /// <summary>The black box textdraw, to show, recolour or hide.</summary>
         public PlayerTextDraw GetBox()
         {
             return _box;

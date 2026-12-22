@@ -45,7 +45,15 @@ namespace OpenRP.Framework.Shared.ScreenFades.Services
                 }
                 await Task.Delay(FadeStepIntervalInMilliseconds);
             }
-            HideBox(player);
+            Clear(player);
+        }
+
+        public void Clear(Player player)
+        {
+            if (player.IsComponentAlive)
+            {
+                player.GetComponent<ScreenFade>()?.GetBox().Hide();
+            }
         }
 
         private static byte GetAlpha(int step)
@@ -67,14 +75,6 @@ namespace OpenRP.Framework.Shared.ScreenFades.Services
             box.BoxColor = new Color((byte)0, (byte)0, (byte)0, alpha);
             box.Show(); // A box only changes colour when it's shown again.
             return true;
-        }
-
-        private static void HideBox(Player player)
-        {
-            if (player.IsComponentAlive)
-            {
-                player.GetComponent<ScreenFade>()?.GetBox().Hide();
-            }
         }
 
         private PlayerTextDraw GetOrCreateBox(Player player)

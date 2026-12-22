@@ -18,5 +18,11 @@ namespace OpenRP.Framework.Shared.ScreenFades.Services
         /// Fades the player's screen from black back to the game in a few steps, then hides the box.
         /// </summary>
         Task FadeIn(Player player);
+
+        /// <summary>
+        /// Removes the black at once, for when something went wrong halfway. Does nothing when the screen isn't faded or
+        /// the player has left.
+        /// </summary>
+        void Clear(Player player);
     }
 }

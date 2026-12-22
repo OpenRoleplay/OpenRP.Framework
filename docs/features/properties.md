@@ -20,7 +20,9 @@ See [The property editor](properties/editor.md).
 
 1. **Doors.** A door has a position, a facing angle, an [interior](../glossary.md#interior) and a name. Each door is an [interaction point](../shared/interaction-points.md). Its label reads, for example, "Entrance of Little Lady", then "Press Y or use /enter".
 2. **Going through** puts you at the door it leads to: its spot, its angle, its interior and its virtual world.
-   - **The transition:** you're frozen, the screen [fades to black](../shared/screen-fades.md), you're moved, and after about a second you can move again while the screen fades back in. Using a door again during this is ignored, and leaving the server halfway stops it cleanly.
+   - **The transition:** you're frozen, the screen [fades to black](../shared/screen-fades.md), you're moved, and after about a second you can move again while the screen fades back in. Using a door again during this is ignored.
+   - **When it stops halfway:** if you die, or the other door is deleted during the fade, you stay where you are, unfrozen and without the black screen. The same happens after an error.
+   - **Not from a vehicle:** get out first.
    - **Why the wait:** the interior's objects stream in during that second, so you don't see the world pop in or fall through the floor.
    - **Events:** after the move, going into a property publishes `OnPropertyEntered` and coming out of one publishes `OnPropertyExited` (with the player, the property and the door used). Going straight from one property into another publishes both; moving between doors inside one property publishes neither. See [Server events](../server-events.md#onpropertyentered).
    - **One link per pair.** Linking an entrance to its exit stores only "entrance → exit"; the exit has no link of its own, so it leads back to the door that links to it.
