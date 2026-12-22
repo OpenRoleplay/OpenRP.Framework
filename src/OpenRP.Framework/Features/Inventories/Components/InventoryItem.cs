@@ -17,7 +17,7 @@ namespace OpenRP.Framework.Features.Inventories.Components
 {
     public class InventoryItem : Component, IBaseDataComponent, IChangeable, IDeletable
     {
-        private const string InventoryKey = "INVENTORY";
+        public const string InventoryKey = "INVENTORY";
         private const string SkinKey = "SKIN";
         public const string VehicleIdKey = "VEHICLE_ID";
         private const string PhoneIdKey = "PHONE_ID";

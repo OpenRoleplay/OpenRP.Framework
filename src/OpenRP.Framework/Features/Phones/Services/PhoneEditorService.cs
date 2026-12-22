@@ -10,6 +10,8 @@ using OpenRP.Framework.Features.Phones.Helpers;
 using OpenRP.Framework.Features.Players.Extensions;
 using OpenRP.Framework.Shared.BaseManager.Entities;
 using OpenRP.Framework.Shared.Batteries.Helpers;
+using OpenRP.Framework.Shared.Chat.Enums;
+using OpenRP.Framework.Shared.Chat.Extensions;
 using SampSharp.Entities;
 using SampSharp.Entities.SAMP;
 using System;
@@ -20,7 +22,9 @@ namespace OpenRP.Framework.Features.Phones.Services
 {
     public class PhoneEditorService : IPhoneEditorService
     {
-        private const int PhoneItemId = 49;
+        /// <summary>The item every new phone is given as.</summary>
+        public const int PhoneItemId = 49;
+
         private const int MaxContacts = 50;
         // 1992 phones remembered only a handful of texts and calls; the oldest makes room for the newest.
         private const int MaxMessages = 20;
@@ -68,6 +72,20 @@ namespace OpenRP.Framework.Features.Phones.Services
             additionalData.SetString("PHONE_ID", phone.GetId().ToString());
             inventory.AddItem(phoneItem, 1, additionalData);
             return (phone, null);
+        }
+
+        public string? GivePhoneFromAdmin(Player admin, Player receiver)
+        {
+            (Phone? phone, string? error) = GivePhone(receiver);
+            if (error != null)
+            {
+                return error;
+            }
+
+            string number = PhoneNumbers.Format(phone!.GetNumber());
+            admin.SendPlayerInfoMessage(PlayerInfoMessageType.ADMIN, $"You gave {receiver.Name} a phone with number {number}.");
+            receiver.SendPlayerInfoMessage(PlayerInfoMessageType.INFO, $"You received a mobile phone. Its number is {number}. Use /phone to use it.");
+            return null;
         }
 
         public string? SetPower(Phone phone, bool isOn)

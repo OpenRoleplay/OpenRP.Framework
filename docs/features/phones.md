@@ -78,7 +78,7 @@
   - `PhoneCall`: a call in progress, on its own entity that only lives as long as the call.
 - **Services:**
   - `IPhoneService`: reading: phones, who carries them, the phone book, texts, the call log and what's new;
-  - `IPhoneEditorService`: giving phones, power, ringer, the phone book, sending texts and writing call logs, with the memory limits;
+  - `IPhoneEditorService`: giving phones (`GivePhoneFromAdmin` also sends the `/givephone` messages), power, ringer, the phone book, sending texts and writing call logs, with the memory limits;
   - `IPhoneCallService`: dialing, answering, hanging up and passing on speech; `ProcessCalls` runs every second for ringing and timeouts;
   - `IPhoneAlertService`: the ring and beep `/do`s;
   - `IPhoneRoleplayService`: the `/me`s of dialing, answering, declining, hanging up, lowering the phone and texting;
