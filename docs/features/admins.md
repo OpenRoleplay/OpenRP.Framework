@@ -24,7 +24,7 @@ Admin and tester commands that don't belong to another feature. Other admin tool
 | Vehicle key | Refused: a key needs a vehicle. Use the **Give key** row in the [vehicle editor](vehicles/editor.md#giving-a-key) |
 | Anything else | Added as a plain item. Items that don't stack each get their own row |
 
-Phones, radios, earpieces and wallets are given one by one, at most 20 at a time. If one fails, it stops there and tells the admin how many were given. **Why at most 20:** each one is written to the database at once, so a huge amount would stall the server.
+Phones, radios, earpieces and wallets are given one by one, at most 20 at a time. If one fails, it stops there and tells the admin how many were given. **Why at most 20:** each phone, radio and wallet is written to the database at once, so a huge amount would stall the server. Earpieces follow the same limit to keep the rule simple.
 
 **Why through the other features:** a phone or radio only works with its own phone or radio behind it, and those features already make them for `/givephone` and `/giveradio`. `/giveitem` uses the same services instead of copying them.
 
