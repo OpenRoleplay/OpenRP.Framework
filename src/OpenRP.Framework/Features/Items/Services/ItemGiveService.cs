@@ -15,6 +15,9 @@ namespace OpenRP.Framework.Features.Items.Services
     public class ItemGiveService : IItemGiveService
     {
         private const string VehicleKeyRefusal = "A vehicle key needs a vehicle. Use the Give key row in the vehicle editor (/editvehicle) instead.";
+        // Each phone, radio or wallet is written to the database at once, on the main thread, so a huge amount would
+        // stall the server.
+        private const int MaxAmountOfLinkedItems = 20;
 
         private readonly IEntityManager _entityManager;
         private readonly IInventoryManager _inventoryManager;
@@ -40,21 +43,20 @@ namespace OpenRP.Framework.Features.Items.Services
                 return;
             }
 
-            if (item!.IsItemPhone() || item.IsItemRadio() || item.IsItemRadioEarpiece())
+            if (IsPhoneOrRadioItem(item!))
             {
-                GiveLinkedItems(admin, receiver, item, amount);
+                GiveLinkedItems(admin, receiver, item!, amount);
                 return;
             }
 
             Inventory inventory = receiver.GetPlayerCurrentlyPlayingAsCharacter().GetInventory()!;
-            if (item.IsItemInventory())
+            if (item!.IsItemInventory())
             {
-                AddItemsWithOwnInventory(inventory, item, (uint)amount);
+                GiveItemsWithOwnInventory(admin, receiver, inventory, item, amount);
+                return;
             }
-            else
-            {
-                AddToInventory(inventory, item, (uint)amount);
-            }
+
+            AddToInventory(inventory, item, (uint)amount);
             SendItemGivenMessages(admin, receiver, item, amount);
         }
 
@@ -85,14 +87,30 @@ namespace OpenRP.Framework.Features.Items.Services
         }
 
         /// <summary>
-        /// A wallet or other container gets its own empty inventory each, so it can hold money.
+        /// A wallet or other container gets its own empty inventory each, so it can hold money. Stops at the first one
+        /// that doesn't fit, and only reports the ones that were given.
         /// </summary>
-        private void AddItemsWithOwnInventory(Inventory inventory, Item item, uint amount)
+        private void GiveItemsWithOwnInventory(Player admin, Player receiver, Inventory inventory, Item item, int amount)
         {
-            for (uint i = 0; i < amount; i++)
+            int givenAmount = 0;
+            while (givenAmount < amount && _inventoryManager.AddItemWithOwnInventory(inventory, item))
             {
-                _inventoryManager.AddItemWithOwnInventory(inventory, item);
+                givenAmount++;
             }
+
+            if (givenAmount > 0)
+            {
+                SendItemGivenMessages(admin, receiver, item, givenAmount);
+            }
+            if (givenAmount < amount)
+            {
+                admin.SendPlayerInfoMessage(PlayerInfoMessageType.ERROR, $"Gave {givenAmount} of {amount}. The next {item.GetName()} doesn't fit in that player's inventory.");
+            }
+        }
+
+        private static bool IsPhoneOrRadioItem(Item item)
+        {
+            return item.IsItemPhone() || item.IsItemRadio() || item.IsItemRadioEarpiece();
         }
 
         private Item? FindItem(int itemId)
@@ -108,6 +126,10 @@ namespace OpenRP.Framework.Features.Items.Services
                 return $"There is no item with id {itemId}.";
             if (item.IsItemVehicleKey())
                 return VehicleKeyRefusal;
+
+            string? linkedItemError = GetLinkedItemError(item, amount);
+            if (linkedItemError != null)
+                return linkedItemError;
             if (!receiver.IsPlayerPlayingAsCharacter())
                 return "That player is not playing as a character.";
 
@@ -117,6 +139,32 @@ namespace OpenRP.Framework.Features.Items.Services
             if (!inventory.DoesItemFit(item, (uint)amount))
                 return $"{amount}x {item.GetName()} doesn't fit in that player's inventory.";
             return null;
+        }
+
+        /// <summary>
+        /// Why this phone, radio, earpiece or wallet can't be given like this, or null. Always null for other items.
+        /// </summary>
+        private static string? GetLinkedItemError(Item item, int amount)
+        {
+            int? standardItemId = GetStandardItemId(item);
+            if (standardItemId.HasValue && item.GetId() != (ulong)standardItemId.Value)
+                return $"{item.GetName()} can't be given. Use item id {standardItemId.Value} instead.";
+            if ((standardItemId.HasValue || item.IsItemInventory()) && amount > MaxAmountOfLinkedItems)
+                return $"You can give at most {MaxAmountOfLinkedItems}x {item.GetName()} at a time.";
+            return null;
+        }
+
+        /// <summary>
+        /// The only item id the phone and radio services can give for this kind of item, or null for other items.
+        /// Without this check, asking for another phone model would silently give the standard one.
+        /// </summary>
+        private static int? GetStandardItemId(Item item)
+        {
+            if (item.IsItemPhone())
+                return PhoneEditorService.PhoneItemId;
+            if (item.IsItemRadio())
+                return RadioEditorService.RadioItemId;
+            return item.IsItemRadioEarpiece() ? RadioEditorService.EarpieceItemId : null;
         }
 
         /// <summary>

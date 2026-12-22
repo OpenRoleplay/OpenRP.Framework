@@ -19,10 +19,12 @@ Admin and tester commands that don't belong to another feature. Other admin tool
 
 | Kind of item | What happens |
 |---|---|
-| Phone, radio, radio earpiece | Each one is made like `/givephone`, `/giveradio` or `/giveearpiece` would, with the same messages (a phone's number, for example). It stops at the first one that fails and says how many were given |
+| Phone, radio, radio earpiece | Each one is made like `/givephone`, `/giveradio` or `/giveearpiece` would, with the same messages (a phone's number, for example). Only the standard items work (49, 50 and 51); another item of the same kind is refused |
 | Wallet (any item that holds an inventory) | Each wallet gets its own empty inventory of 500 g, so it can hold money |
 | Vehicle key | Refused: a key needs a vehicle. Use the **Give key** row in the [vehicle editor](vehicles/editor.md#giving-a-key) |
 | Anything else | Added as a plain item. Items that don't stack each get their own row |
+
+Phones, radios, earpieces and wallets are given one by one, at most 20 at a time. If one fails, it stops there and tells the admin how many were given. **Why at most 20:** each one is written to the database at once, so a huge amount would stall the server.
 
 **Why through the other features:** a phone or radio only works with its own phone or radio behind it, and those features already make them for `/givephone` and `/giveradio`. `/giveitem` uses the same services instead of copying them.
 

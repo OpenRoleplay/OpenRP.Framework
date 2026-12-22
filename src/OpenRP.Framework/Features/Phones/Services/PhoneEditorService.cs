@@ -22,7 +22,9 @@ namespace OpenRP.Framework.Features.Phones.Services
 {
     public class PhoneEditorService : IPhoneEditorService
     {
-        private const int PhoneItemId = 49;
+        /// <summary>The item every new phone is given as.</summary>
+        public const int PhoneItemId = 49;
+
         private const int MaxContacts = 50;
         // 1992 phones remembered only a handful of texts and calls; the oldest makes room for the newest.
         private const int MaxMessages = 20;

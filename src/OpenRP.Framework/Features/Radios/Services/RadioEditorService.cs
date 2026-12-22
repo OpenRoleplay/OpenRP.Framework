@@ -22,8 +22,10 @@ namespace OpenRP.Framework.Features.Radios.Services
 {
     public class RadioEditorService : IRadioEditorService
     {
-        private const int RadioItemId = 50;
-        private const int EarpieceItemId = 51;
+        /// <summary>The item every new handheld radio is given as.</summary>
+        public const int RadioItemId = 50;
+        /// <summary>The item every new earpiece is given as.</summary>
+        public const int EarpieceItemId = 51;
         private const int FrequencyNameMaxLength = 32;
 
         private readonly IEntityManager _entityManager;
