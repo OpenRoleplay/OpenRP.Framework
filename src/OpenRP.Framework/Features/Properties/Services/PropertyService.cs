@@ -110,7 +110,9 @@ namespace OpenRP.Framework.Features.Properties.Services
 
             ulong? toPropertyId = destinationDoor.GetInsidePropertyId();
             MovePlayerToDoor(player, destinationDoor);
-            await PublishDoorEvents(player, doorId, fromPropertyId, toPropertyId);
+            // Not awaited: a slow handler must not keep the player frozen behind a black screen. The dispatcher logs
+            // handler errors.
+            _ = PublishDoorEvents(player, doorId, fromPropertyId, toPropertyId);
             return await ShowInterior(player);
         }
 
