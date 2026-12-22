@@ -73,6 +73,7 @@ OpenRP.Framework is the open-source (LGPL v3) gameplay library behind Open Rolep
 - [Batteries](shared/batteries.md): battery levels of phones and radios: draining, recharging and offline charging
 - [Locations](shared/locations.md): the name of the area a position is in
 - [Logging](shared/logging.md): where logs go
+- [Screen fades](shared/screen-fades.md): fading a player's screen to black and back
 - [Extensions and colours](shared/extensions.md): small helpers
 
 When you change code, update its page in the same change.

@@ -35,6 +35,7 @@ using OpenRP.Framework.Shared.Chat.Extensions;
 using OpenRP.Framework.Shared.Commands.Extensions;
 using OpenRP.Framework.Shared.InteractionPoints.Extensions;
 using OpenRP.Framework.Shared.Logging.Extensions;
+using OpenRP.Framework.Shared.ScreenFades.Extensions;
 using OpenRP.Framework.Shared.ServerEvents.Extensions;
 using SampSharp.ColAndreas.Entities.Services;
 using SampSharp.Entities;
@@ -78,6 +79,7 @@ namespace OpenRP.Framework.Extensions
                 .AddJurisdictions()
                 .AddBatteries()
                 .AddInteractionPoints()
+                .AddScreenFades()
                 .AddPhones()
                 .AddRadios()
                 .AddBanking()
