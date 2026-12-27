@@ -16,6 +16,8 @@ services.AddCDN(options =>
 
 In code: `Play(player, subDir, path)`, or `Play(player, subDir, path, position, range)` to play from a spot.
 
+`GetLink(subDir, path)` gives the link itself. `GetLink(subDir, path, lifetime)` gives one that works longer, for a file that is fetched in parts while it plays, such as a movie.
+
 ## How it works
 
 1. The service builds a link to the file that is signed with the password and expires after 10 minutes.
@@ -31,7 +33,7 @@ In code: `Play(player, subDir, path)`, or `Play(player, subDir, path, position, 
 ## Known limitations
 
 - **No BaseUrl or password, no sound.** The service counts as not configured: it logs an error at startup, and nothing plays.
-- **A copied link still works** for that one file until it expires, 10 minutes after it was made.
+- **A copied link still works** for that one file until it expires: 10 minutes after it was made, or the lifetime you gave it.
 - **Players can record** whatever they hear; the links only keep others out.
 
 ## Deep dive
@@ -48,7 +50,7 @@ In code: `Play(player, subDir, path)`, or `Play(player, subDir, path, position, 
 
 | Part | Value |
 |---|---|
-| `expires` | Unix time in seconds (UTC) when the link stops working: now plus 10 minutes |
+| `expires` | Unix time in seconds (UTC) when the link stops working: now plus 10 minutes, or the lifetime given to `GetLink` |
 | `signature` | HMAC-SHA256 with the password as key, over `{expires}/{subDir}/{file}`, in lowercase hex |
 | `file` | The file path, URL-escaped in the link; the signature covers the unescaped path |
 

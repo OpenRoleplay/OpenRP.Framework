@@ -10,6 +10,12 @@ namespace OpenRP.Framework.Features.CDN.Services
         string? GetLink(string subDir, string filePath);
 
         /// <summary>
+        /// A signed link to a CDN file that works for this long, for files that are fetched in parts while they play,
+        /// such as movies. Null when the CDN isn't configured.
+        /// </summary>
+        string? GetLink(string subDir, string filePath, TimeSpan lifetime);
+
+        /// <summary>
         /// Plays a CDN audio file for the player.
         /// </summary>
         void Play(Player player, string subDir, string path);
