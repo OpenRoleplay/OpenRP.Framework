@@ -11,7 +11,7 @@ namespace OpenRP.Framework.Features.CDN.Services
     {
         // Long enough for clock drift and a slow start; the CDN only checks it when the download begins,
         // so a longer file keeps playing. Short, so a copied link is soon useless.
-        private static readonly TimeSpan LinkLifetime = TimeSpan.FromMinutes(10);
+        private static readonly TimeSpan DefaultLinkLifetime = TimeSpan.FromMinutes(10);
 
         private readonly OpenCdnOptions _options;
         private readonly ILogger<OpenCdnService> _logger;
@@ -34,13 +34,18 @@ namespace OpenRP.Framework.Features.CDN.Services
 
         public string? GetLink(string subDir, string filePath)
         {
+            return GetLink(subDir, filePath, DefaultLinkLifetime);
+        }
+
+        public string? GetLink(string subDir, string filePath, TimeSpan lifetime)
+        {
             if (!IsProperlyConfigured())
             {
                 _logger.LogError("OpenCDN is not properly configured and therefore GetLink was not executed.");
                 return null;
             }
 
-            long expires = GetLinkExpiry();
+            long expires = GetLinkExpiry(lifetime);
             string signature = ComputeSignature(expires, subDir, filePath);
             return $"{_options.BaseUrl}/{expires}/{signature}/{subDir}/{Uri.EscapeDataString(filePath)}";
         }
@@ -78,9 +83,9 @@ namespace OpenRP.Framework.Features.CDN.Services
             Play(player, subDir, DecodeBase64FilePath(path), position, range);
         }
 
-        private static long GetLinkExpiry()
+        private static long GetLinkExpiry(TimeSpan lifetime)
         {
-            return DateTimeOffset.UtcNow.Add(LinkLifetime).ToUnixTimeSeconds();
+            return DateTimeOffset.UtcNow.Add(lifetime).ToUnixTimeSeconds();
         }
 
         // The CDN checks the same HMAC over the unescaped path, so a link can't be pointed at another file or extended.
