@@ -16,7 +16,9 @@ services.AddCDN(options =>
 
 In code: `Play(player, subDir, path)`, or `Play(player, subDir, path, position, range)` to play from a spot.
 
-`GetLink(subDir, path)` gives the link itself. `GetLink(subDir, path, lifetime)` gives one that works longer, for a file that is fetched in parts while it plays, such as a movie.
+`GetLink(subDir, path)` gives the link itself, which works for 10 minutes. `GetLink(subDir, path, lifetime)` gives one that works for as long as you choose, for example for a movie.
+
+**Why:** a movie is fetched in parts while it plays, and the CDN checks the link again for every part. With a 10 minute link the movie would stop halfway, so choose a lifetime longer than the movie, with room for pauses.
 
 ## How it works
 
